@@ -630,7 +630,9 @@ väljundid välja) → `data/kurrent_v6/struktuur/{kokkuvote.md, lehed.tsv, v7_v
   v6 = 17 812 lehte. Bullingeri poolituse normaliseerimine jääb (kasutaja: talutav, mujal poolitused korras).
 - **topelt** (sõna kahel real): võrguallikates ~0 (veeris `<m>` kordab nime — Svea — ei ole viga).
 - **nihe**: bullinger 9 % = GT normaliseeris poolituse (käsikiri „ob- / angezeigte", GT tõstis terve sõna järgmisele
-  reale) — kerge; dresdner_1665 45 % = teada rämps-allikas (gt_kontroll 76 % kandidaate, v6-s 165 lk) → kaaluda välja.
+  reale) — kerge; dresdner_1665 45 % = **v4 mudeli artefakt, mitte GT viga** (22.11 pildi järgi 3 lk: v6 GT reajaotus klapib
+  käsikirjaga; v4 õppis vanast GT-st lahtikirjutused teksti sisse „S e ine … d urc hl aucht" ja sulas read kokku).
+  **Dresdner jääb v7-sse.** Oktoobri gt_kontrolli 76 % kandidaati selle allika kohta on aegunud.
 - **gt_lisa ei ole GT signaal**: v4 jättis lehe alguse/veerise vahele (blv3_1193882_0234: GT õige, mudel alustas r 21-st).
 - v6-s 626 lehte (hiljem lisatud) on mudeli lugemita — kontrollimata.
 
