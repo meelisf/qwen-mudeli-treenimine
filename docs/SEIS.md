@@ -8,7 +8,7 @@ Tööjaotus: **`SPIKKER.md` = kuidas asju käivitada.** **See fail = mida me
 teame ja mis seisus oleme.** Lõpetatud uurimused: `docs/arhiiv/` — neid ei
 uuendata ja osa järeldusi seal EI KEHTI.
 
-Viimati uuendatud: **06.10.2026**
+Viimati uuendatud: **22.11.2026** (§3.4i, §6 p 15–16)
 
 ---
 
@@ -763,6 +763,24 @@ ei tohi mälu järgi tsiteerida.
     (c) vasaku lehe veeris on lähte-XML-is osaliselt transkribeerimata (bergskoll 12729, trolldom 14172,
     14725, 14776) — pildipõhine kontroll; (d) interlineaari teadaolevad vead (eelmise rea ületäie sõna,
     päiseread); (e) ladina materjali juurde (kasutaja 14.10).
+
+15. **Järgmine kurrendi andmestik (v7) — uued allikad valmis, ehitus ootab (22.11).** Kõik detailid §3.4i.
+    (a) Segu-GT allikad: `kantiana_aa` 420 lk (holdout 68), `klinger_parrot_rieger` 60 (6),
+    `klinger_morgenstern_rieger` 7, `vasar_jbc88t` 32 (3) = **519 lehte**; alus v6 (nüüd 18 201, xix_read
+    topelt eemaldatud). (b) Ehituse eel: `scripts/kontrolli_topelt.py` kõigi `metadata.csv` peal — mõlemad
+    read 0. **VUTT-i käsikirja-„Valmis" lehti üldise `build_vutt_dataset.py --type hand` teega MITTE võtta**
+    (Klinger 92 + jbc88t 32 topelt). (c) Rocket (`hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee`, rate limit →
+    kõik ühe ssh-sessiooniga): v5/v5m-s Klinger ainult `klinger_vutt` 92, v6 ei ole üles laaditud.
+    (d) Käsitsi ülevaatusel VUTT-is (pärast „Valmis" → vastav allikas uuesti + topeltkontroll):
+    Kantiana 91 lk (`aa_kant/gt/ylevaatus_lehed.tsv`, ~45 allkirjalehte kasutaja otsusel kõrval),
+    sildiga „Klingeri ülevaatus" Parrot 11 + Morgenstern 26, jbc88t lk 36/38/39 (teine käsi).
+    (e) Klingeri Morgensterni 80 vasteta lehte said VUTT-is v5 lugemi (t9zd42-118 tsükkel → v4 jäi) —
+    ainult käsitsi GT. (f) Lahtine: ladina materjali juurde (p 14e), jbc88t `&` on nüüd diplomaatiline.
+16. **Alusmudeli kandidaadid (#858, 21.11):** Inkling 2 Mini null-lasuna trükis 8,8 % (Qwen alus 94,8 %,
+    meie 0,4 %), kurrendis kõlbmatu 89,8 % (Qwen alus 54,6 %, meie 2,5 %) — null-lask ei ennusta
+    peenhäälestust; treenitavus 5090-l teadmata, kaks Inklingut 32 GB-sse ei mahu. llama.cpp LoRA-adapter
+    vs liidetud GGUF: 5,1 vs 4,4 s/lk (+16 %), CER sama; Qwen 3.5 LoRA teisendus vajab upstream
+    `convert_lora_to_gguf.py`. SenseNova-Loop-9B vaadatud, praegu ei ole kandidaat. Jälgida.
 
 Punktid 5, 7, 9, 10 pärinevad
 `docs/arhiiv/treening-ja-inferentsi-koodi-ulevaade-20260828.md`-st.
