@@ -605,6 +605,15 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
   (`xix_read_1850_99`) sisaldavad 37 sama skanni (tekst 1889–90 → 1850_99 õige). v6-st eemaldatud
   (nimekiri `data/kurrent_v6/topelt_eemaldatud_20261122.txt`, varukoopia `metadata.csv.enne-xix-topelt-20261122`),
   v6 = 18 201 lehte; v5 treeningus oli 33 neist (0,2 %). v6 ehitaja eemaldab kordused ainult allika sees.
+- **Õppetunnid 22.11** (töövoog: SPIKKER „Editsiooniga klapitus"):
+  1. Editsioon ei ole tõde: korpora.org kaotab „ß", Rieger normaliseerib ß → ss, kuupäevi ja lühendeid ning jätab
+     lõike välja, Vasar kirjutab „&" lahti, AA kirjutab lühendid lahti. Käsikirja ortograafia tuleb mudelist.
+  2. Kõige ohtlikumad vead on reapiiril (sõna kahel real, nihe, tükk) — neid tekitas nii vana (t9zd42-052) kui ka
+     uus torustik (058); kasutaja leidis need, mitte automaatkontroll. Nüüd: `lopp_kontroll` + `piirivead.py`.
+  3. „Valmis" skriptiga ainult pärast kontrolli ja pistelist pildivaatlust; muidu läheb viga kohe treeningusse.
+  4. Ainult tekstivõrdlusega ei saa eristada editsiooni toimetamist (lk 143 „mich sehr" pro „Ew. Hochw.", CER 0,31)
+     mudeli veast — see jääb inimese pistekontrolli. Gemini kohtunikuna ei aita (eksib lugemises).
+  5. Katkestatud tööriistakäsk võib olla siiski käivitunud (kahel korral 22.11) — kontrolli seisu enne jätkamist.
 - **Pildinimed:** `klinger_<teos>-NNN` (ka `klinger_szbnsm-NNN`), `kantiana_65fgpj-NNN`, `vasar_jbc88t-<tüvi>`.
 
 ### 3.5 Retsept, kui vaja korrata
