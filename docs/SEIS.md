@@ -584,7 +584,12 @@ ainult `klinger_vutt` 92). **Ära lisa VUTT-i käsikirja-„Valmis" lehti üldis
 Kui VUTT-is ülevaatuslehti „Valmis"-iks märgitakse, ehita vastav allikas uuesti VUTT-ist (nt
 `rieger/klapitus/ehita_gt_vutt.py`) ja jooksuta topeltkontroll — sama leht ei tohi olla segu-GT-s ja
 VUTT-i „Valmis" allikas korraga (671arc-001 on seepärast `klinger_morgenstern_rieger`-ist välja jäetud).
-Kõrvalleid: `xix_read_1800_49` ↔ `xix_read_1850_99` 37 identset teksti (vana, kontrollimata).
+**xix_read topelt PARANDATUD 22.11:** READ dokumendid 091290 (`xix_read_1800_49`, 731 lk) ja 091222
+(`xix_read_1850_99`) sisaldavad 37 sama skanni (sama mõõt, ümberkodeeritud; tekst 1889–90 → 1850_99 õige).
+v6-st eemaldatud 37 rida (alles 1850_99 koopia; nimekiri `data/kurrent_v6/topelt_eemaldatud_20261122.txt`,
+varukoopia `metadata.csv.enne-xix-topelt-20261122`), v6 = 18 201 lehte. Holdouti ei puudutanud. v5 treeningus
+oli 33 neist (0,2 %). v6 ehitaja eemaldab kordused ainult allika sees — uue andmestiku ehitusel jooksuta
+`kontrolli_topelt.py` (ka „Sama tekst" peab olema 0).
 
 **Holdout:** Klingeri eval-kirjad (CXXXI, CXXXVIII, CLII, CXC, CXCVIII) — nende lehed ainult holdouti.
 **Pildinimed:** `kantiana_65fgpj-NNN`, `parrot_szbnsm-NNN`, `klinger_<teos>-NNN` (= klinger_vutt skeem),
