@@ -576,6 +576,7 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
 | `klinger_vutt` | `data/rieger/klapitus/klinger_gt_vutt` | 155 | 17 | `rieger/klapitus/ehita_gt_vutt.py` | „Klingeri ülevaatus": szbnsm 15 + Morgenstern 27 |
 | `kantiana_vutt` | `data/aa_kant/gt_vutt` | 388 | 61 | `aa_kant/ehita_gt_vutt.py` | „Kantiana ülevaatus" 123 |
 | `vasar_jbc88t` | `data/vasar/gt` | 32 | 3 | `vasar/ehita_gt_vutt.py` | jbc88t lk 36/38/39 (teine käsi), Toores |
+| `jogever_ilias` | `data/jogever_ilias` | 30 | 3 | `raw_xml/jogever_ilias/ehita_gt.py` | — (Transkribus FINAL; **eesti keel**, ladina kursiiv; mudel CER 5,2 %, struktuur 0 viga; pildid EXIF järgi püsti) |
 
 - **`klinger_vutt` ASENDAB v6 `klinger_vutt` read** (92 → 155: + szbnsm/Parrot 56, + Morgenstern 7; 11 vana
   lehte said 19.10 arhiivifoliatsiooni). Holdout = Klingeri eval-kirjad (CXXXI, CXXXVIII, CLII, CXC, CXCVIII)
@@ -810,6 +811,7 @@ ei tohi mälu järgi tsiteerida.
     + `vasar_jbc88t` 32. Reegel: VUTT „Valmis" = treeningus; enne ehitust `kontrolli_topelt.py` 0/0.
     Rocket: `ssh -o BatchMode=yes hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee` (rate limit → üks sessioon).
     **Ootab:** Rahvusarhiivi vastust eestikeelse GT kohta (p 17) — kasutaja tahab eesti materjali v7-sse.
+    22.11: esimene eestikeelne allikas olemas — `jogever_ilias` 30 lk (Jõgeveri Iliase tõlge, VUTT-i varasem Transkribuse töö).
     Käsitsi VUTT-is: „Klingeri ülevaatus" 42, „Kantiana ülevaatus" 123, jbc88t lk 36/38/39; skriptiga
     „Valmis" lehed (Klinger 63, Kantiana 388, jbc88t 32) pisteliselt üle. Klingeri Morgensterni 80 Riegeri
     vasteta lehte said v5 lugemi (t9zd42-118 tsükkel → v4) — ainult käsitsi. Ladina: ainult statuudid (jbc88t).
