@@ -570,6 +570,39 @@ Võrdlus kahe juhise vahel: `scripts/eval_kurrent.py --prompt print`.
 
 ---
 
+## Editsiooniga klapitus → kurrendi GT (töövoog 22.11.2026)
+
+Kasutatud: Kantiana 65fgpj ↔ AA (`data/aa_kant`), Klinger szbnsm ↔ Rieger Anhang I (`data/parrot`),
+Klinger Morgenstern ↔ Rieger (`data/morgenstern`). **Mall = `data/aa_kant`** (Parrot/Morgenstern on selle
+koopiad). Oktoobri vana Klingeri torustik (`data/rieger/klapitus/joonda*.py`, `rieger_vutti.py`) on asendatud —
+see tekitas reapiiri nihkeid (t9zd42-052). Seis ja arvud: SEIS §3.4i.
+
+1. **Toorväljund tootmismudeliga** (Klingeri käsi on v5 treeningus). VUTT-is vana lugem (v4 jm) → loe
+   uuesti (`morgenstern/ocr_v5.py`: fit_to_grid+PNG, V5 juhis, 8081, nice, 2 lõime); tsükkel (LOOP) → vahele.
+2. **Lehe ↔ kirja vastavus**: osade märkustest (AA nr; vt `aa_kant/otsi_vaste.py` vale numbri jaoks) või
+   `rieger/klapitus/vastavus.py` 5-grammid (≥ 0,4). Editsiooni parser: AA `aa_kant/klapi.py` (kiri algab AINULT
+   `briefe/`-lingist), Rieger `joonda2.puhas_tekst` + `kapiitel`, Anhang eraldi parseriga.
+3. **Joondus** `aa_kant/klapi.py kiri()` → `segmendid.json`, `tabel.tsv` (lehe CER).
+4. **Segu-GT** `ehita_gt*.py`: read/`¬`/foliatsioon toorväljundist, sõnad editsioonist + konventsioonid
+   toorväljundist (ÿ/y, I/J, makron, „u", **`orto_valik`: mudelil ß ja editsioonil ss → ß; märgiga lühend**;
+   AA-l **ß taastus**, sest korpora.org kaotab „ß"), teine ring `uusjoonda` (+ `servad`), **`lopp_kontroll`**
+   (rida toorrea vastu: CER > 0,45, kordab eelmist, AA sulg, sõnatükk servas → lipp). Raske käsi / toimetav
+   editsioon → rangem (`TAU 0,3`, `PLOKI_TAU 0,25`, Morgenstern). Lipuga leht → ülevaatus, mitte GT.
+5. **Kontroll enne VUTT-i**: `python3 ../scripts/piirivead.py <segmendid> <gt/metadata.csv> <eesliide>` (loe
+   päist — enamik leide on mudeli enda kordus), pildi järgi pistekontroll (vähemalt paar lehte allika kohta).
+6. **VUTT-i** `ekspordi_vutti.py` → JSON → VUTT repo `scripts/archive/*_vutti.py` (PR, kasutaja käivitab
+   `--kirjuta`): puhas leht = tekst + „Valmis" + kommentaar; lipuga = lipuread toorväljundis + silt +
+   kommentaar. Kirjutatakse ainult „Toores" lehele, mille tekst = eksporditud `mudel`. Parandusvoor:
+   `scripts/archive/klapitus_uuendus.py` (eelmine tekst = eelmine eksport, inimese parandust ei puutu).
+7. **Treeningusse VUTT-ist** (`aa_kant/ehita_gt_vutt.py`, `rieger/klapitus/ehita_gt_vutt.py`,
+   `vasar/ehita_gt_vutt.py`; `kurrendi_kuju`: ¬ kaitse `clean_markup`-i eest, ⸗/= → ¬, `<fw>`/`<catch>` maha) —
+   **mitte** segu-GT `gt/` kaustast. Kontrolli: VUTT-ist ehitatud == segu-GT; `scripts/kontrolli_topelt.py`
+   kõigi allikate peal 0/0; holdout kirja kaupa (Klingeri eval-kirjad alati holdout).
+
+**Mis EI töötanud:** Gemini pildikohtunik sõnaerinevustele (`scripts/arhiiv/kohtunik/`, eksib lugemises);
+märgita lühendi reegel („kein"/„keinen"); mudeli ss-i eelistamine AA ß-ile; rea indeksi järgi võrdlus, kui
+ridade arv erineb; segu-GT kopeerimine treeningusse otse (topelt VUTT-i Valmis-lehtedega).
+
 ## Mudeli testimine
 
 Enne aktiveerimist testi treenitud mudelit `data/test/` piltidega:
