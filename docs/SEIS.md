@@ -652,6 +652,7 @@ Rahvusarhiivi vastust eestikeelse vallakohtu GT kohta (§6 p 17; kasutaja tahab 
    arvu vahet (mudel ≫ GT = pooleli leht, Jõgeveri 3. laul 0022). Kahtlased pildi järgi üle → uuesti `--jata`-ga.
 3. Kurrendi kuju: PAGE-st märgendeid ei tule. Vaata paar lehte: poolitus (`¬`? Transkribuse GT sageli `-`/`=` → `¬`),
    veerised (vallakohtu vormil „Tähendused" veerg → `<m>`?), trükitud vormi tekst (kas GT-s on? kui jah, jääb).
+3b. Trükilehed (§3.4l): `data/truk_kurrendiks` ehitada (valik ~1 000 lk, teisendus kurrendi kujule) → lisa `--lisa`-ga.
 4. `python3 scripts/build_kurrent_v7.py --kuiv --lisa data/ra_vallakohus` → kontrollid rohelised →
    `python3 scripts/build_kurrent_v7.py --lisa data/ra_vallakohus` → `data/kurrent_v7` (topelt peab olema 0/0).
 5. Treening: Rocketisse `metadata.csv`, `holdout.txt`, `projektid.csv` + UUED pildid (v5m pildid on Rocketis olemas;
@@ -671,6 +672,32 @@ jogever 232 lk); vallakohtute segu-GT alles pärast v7 treeningut (punkt A6). Sa
 
 **Ära unusta:** `kontrolli_topelt.py` 0/0 peab olema KÕIGI allikatega koos; VUTT-is „Valmis" märgitud
 ülevaatuslehtede (Klinger 42, Kantiana 123, jbc88t 3) jaoks ehita vastav allikas enne v7-t uuesti (§3.4i p 7).
+
+### 3.4l v7: trükilehed käsikirjamudeli treeningusse (otsus 22.11.2026, ehitamata)
+
+**Mõte (kasutaja):** kaks mudelit jäävad (trükk 8080, käsikiri 8081), aga käsikirjamudel õpib ka varauusaegset
+trükki → **segalehed** (trükitud vorm käsitsi täidetuna — vallakohtu protokoll; käsitsi märkustega trükis) loeb
+käsikirjamudel korralikult. Trükimudel jääb puutumata (oht selle ~0,4 % tulemusele = 0). Trükiandmeid on vähe
+(`data/vutt` 1 836 lk vs kurrent v7 ~18 500) → käsikirja ei sega; ülesanne lihtsam.
+
+**Valik ~1 000 lk `data/vutt`-ist (tasakaalustatud):** profiil 22.11: antiikva-enamus 1 665, fraktuur-enamus 169,
+kreeka tähtedega 436 (kreeka-enamus 5), `<m>`-iga 979. → **kõik fraktuurilehed (~169)** + **antiikva ~830**, valim
+kihitatult teose ja keele (ladina/saksa/rootsi) järgi (seed 3407), kreeka-enamusega lehed välja, `<m>`-iga lehti
+proportsionaalselt (veeris on mõlemal poolel sama `<m>`). **Trüki holdout (20 lk) EI tohi valikusse** — see on
+käsikirjamudeli trükieval.
+
+**Teisendus kurrendi kujule** (KOHUSTUSLIK — muidu kaks vastuolulist tava sama juhise all): `ſ` → `s`; rea lõpu `-`
+sõna järel → `¬` (trükis 20 048 korda; `⸗`/`=` samuti); `<f> <i> <b> <catch> <sig> <fw> <rh> <fn>` märgend maha,
+sisu jääb; `<pb/>` maha; `<m>` jääb (kurrendi `<m>` = sama tähendus). Laienda `kurrendi_kuju` (vt `aa_kant/
+ehita_gt_vutt.py`) → `data/truk_kurrendiks/` (allikas `truk_vutt`, `metadata.csv` + `holdout.txt` + `images/`
+hardlink) → `build_kurrent_v7.py --lisa data/truk_kurrendiks`.
+
+**Mõõtmine v7 juures:** (1) kurrendi holdout allikate kaupa EI tohi halveneda (peamine tingimus); (2) käsikirjamudel
+trüki holdoutil (20 lk) — „loeb talutavalt", trükimudeli tasemele ei pea jõudma; (3) väike segalehtede test:
+vallakohtu vormilehed (`data/vallakohus/piloot/`) + paar käsitsi märkustega trükist VUTT-ist.
+**Marsruutimine:** VUTT valib mudeli teose `type` Q-koodi järgi → arhiivivormid (käsikiri) võidavad kohe; märkustega
+trükised (trükis) lähevad endiselt trükimudelile — lahendus = lehe/osa tasemel „trükis + käsikiri" märge
+(VUTT issue **#552**, arutatud, teostamata) või re-OCR käsitsi valitud mudeliga.
 
 ### 3.5 Retsept, kui vaja korrata
 
