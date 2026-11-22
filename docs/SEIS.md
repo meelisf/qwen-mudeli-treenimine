@@ -616,6 +616,21 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
   5. Katkestatud tööriistakäsk võib olla siiski käivitunud (kahel korral 22.11) — kontrolli seisu enne jätkamist.
 - **Pildinimed:** `klinger_<teos>-NNN` (ka `klinger_szbnsm-NNN`), `kantiana_65fgpj-NNN`, `vasar_jbc88t-<tüvi>`.
 
+### 3.4j Struktuurikontroll v6-l (22.11.2026) — otsus v7 jaoks ootel
+
+`scripts/struktuur_kontroll.py` (v6 GT vs v4 mudeli lugem gt_kontrollist, sõnajoondus üle lehe; tsükliga/kärbitud
+väljundid välja) → `data/kurrent_v6/struktuur/{kokkuvote.md, lehed.tsv, v7_valja_gt_puudu.txt}`. Kasutaja 22.11:
+**ortograafia (ß/ss, lühendite lahtikirjutus) = stiil, ei muretse; olulised on topeltsõnad, valed/puuduvad read.**
+- **gt_puudu = päris GT viga** (pildi järgi 2/2): GT-st puudub rida (esch_048133_12027) või kahe lehe laotuse teine pool
+  on transkribeerimata (xixr_091222_0091 „Entwurf…"). 389 lk (2,1 %), holdoutis 0: xix_read_1850_99 143 (esch 15 %,
+  xixr 9 %), xix_read_1800_49 46, bullinger 27, hanse_xvi 26, trolldom 24, aaeb 21, dta_sanders 18, dta_kosmos 15.
+  Õpetab mudelit teksti vahele jätma → **soovitus: v7-st välja** (`v7_valja_gt_puudu.txt`).
+- **topelt** (sõna kahel real): võrguallikates ~0 (veeris `<m>` kordab nime — Svea — ei ole viga).
+- **nihe**: bullinger 9 % = GT normaliseeris poolituse (käsikiri „ob- / angezeigte", GT tõstis terve sõna järgmisele
+  reale) — kerge; dresdner_1665 45 % = teada rämps-allikas (gt_kontroll 76 % kandidaate, v6-s 165 lk) → kaaluda välja.
+- **gt_lisa ei ole GT signaal**: v4 jättis lehe alguse/veerise vahele (blv3_1193882_0234: GT õige, mudel alustas r 21-st).
+- v6-s 626 lehte (hiljem lisatud) on mudeli lugemita — kontrollimata.
+
 ### 3.5 Retsept, kui vaja korrata
 
 `PYTHONUNBUFFERED=1 venv/bin/python scripts/train_kurrent.py --16bit` (alates 02.10; ilma PYTHONUNBUFFERED-ita jääb `| tee` logis loss puhvrisse; 29.08 jooks oli
