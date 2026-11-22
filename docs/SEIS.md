@@ -573,11 +573,11 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
 
 | allikas | kaust | lehti | holdout | ehitaja (`<VUTT-i kaust>`) | ülevaatusel VUTT-is |
 |---|---|---|---|---|---|
-| `klinger_vutt` | `data/rieger/klapitus/klinger_gt_vutt` | 159 | 18 | `rieger/klapitus/ehita_gt_vutt.py` | „Klingeri ülevaatus": szbnsm 11 + Morgenstern 26 |
-| `kantiana_vutt` | `data/aa_kant/gt_vutt` | 420 | 68 | `aa_kant/ehita_gt_vutt.py` | „Kantiana ülevaatus" 91 (~45 allkirjalehte kasutaja otsusel kõrval) |
+| `klinger_vutt` | `data/rieger/klapitus/klinger_gt_vutt` | 155 | 17 | `rieger/klapitus/ehita_gt_vutt.py` | „Klingeri ülevaatus": szbnsm 15 + Morgenstern 27 |
+| `kantiana_vutt` | `data/aa_kant/gt_vutt` | 388 | 61 | `aa_kant/ehita_gt_vutt.py` | „Kantiana ülevaatus" 123 |
 | `vasar_jbc88t` | `data/vasar/gt` | 32 | 3 | `vasar/ehita_gt_vutt.py` | jbc88t lk 36/38/39 (teine käsi), Toores |
 
-- **`klinger_vutt` ASENDAB v6 `klinger_vutt` read** (92 → 159: + szbnsm/Parrot 60, + Morgenstern 7; 11 vana
+- **`klinger_vutt` ASENDAB v6 `klinger_vutt` read** (92 → 155: + szbnsm/Parrot 56, + Morgenstern 7; 11 vana
   lehte said 19.10 arhiivifoliatsiooni). Holdout = Klingeri eval-kirjad (CXXXI, CXXXVIII, CLII, CXC, CXCVIII)
   + Parroti 3 kirja (szbnsm-001/093/094/117/118/119). Lähe 22.11: `rieger/klapitus/vutt_valmis_20261122`.
 - `kantiana_vutt` = 65fgpj ↔ Akademie-Ausgabe X–XII (#860, VUTT PR #866); holdout üks kiri kirjutaja kohta
@@ -587,7 +587,12 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
 - Segu-GT kaustad `aa_kant/gt`, `parrot/gt`, `morgenstern/gt` = vahetulemus, **v7-sse EI lähe** (topelt).
 - **Teisendus VUTT → kurrent** (`kurrendi_kuju` igas ehitajas): `clean_markup` (trükipoole funktsioon
   teeb `¬` → `-`, seepärast `¬` kaitstud), rea lõpu `⸗`/`=` → `¬`, `<fw>`/`<catch>` märgend maha (sisu jääb;
-  v6-s neid ei ole). Kontrollitud 22.11: VUTT-ist ehitatud tekst = segu-GT tekst kõigil 487 lehel.
+  v6-s neid ei ole). Kontrollitud 22.11: VUTT-ist ehitatud tekst = segu-GT tekst.
+- **Parandus 22.11 õhtul (kasutaja leidis t9zd42-052/058):** teise ringi vaste haaras naaberrea sõna (kordus),
+  korpora.org kaotab „ß" (51 kohta GT-s; nüüd toorväljundist), ringide koosmõju (65fgpj-477, 707). Ehitajates
+  `servad()`, ß-taastus (ainult AA), `lopp_kontroll` (rida toorrea vastu: CER > 0,45, kordab eelmist, AA sulg,
+  sõnatükk servas → lipp). VUTT-is `klapitus_uuendus.py` (PR #867): 126 lehte, 36 Valmis → ülevaatus.
+  Kontroll: `scripts/piirivead.py <segmendid.json> <metadata.csv> <eesliide>`.
 - **Topelt:** `scripts/kontrolli_topelt.py` (võti = VUTT teos + leht; ka identne tekst) peab andma 0/0.
   22.11 kooslus (v6 ilma klinger_vutt + kolm allikat): 0/0. Rocket: v5/v5m-s ainult vana `klinger_vutt` 92.
   **Ära kasuta üldist `build_vutt_dataset.py --type hand` teed** — tooks samad lehed teise nime all.
@@ -767,11 +772,11 @@ ei tohi mälu järgi tsiteerida.
     päiseread); (e) ladina materjali juurde (kasutaja 14.10) — 22.11: praegu ainult statuudid (jbc88t, §3.4i).
 
 15. **Järgmine kurrendi andmestik (v7) — allikad valmis, ehitus ootab (22.11).** Kõik detailid §3.4i.
-    v6 (18 201, xix_read topelt eemaldatud) − vana `klinger_vutt` 92 + `klinger_vutt` 159 + `kantiana_vutt` 420
+    v6 (18 201, xix_read topelt eemaldatud) − vana `klinger_vutt` 92 + `klinger_vutt` 155 + `kantiana_vutt` 388
     + `vasar_jbc88t` 32. Reegel: VUTT „Valmis" = treeningus; enne ehitust `kontrolli_topelt.py` 0/0.
     Rocket: `ssh -o BatchMode=yes hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee` (rate limit → üks sessioon).
-    Käsitsi VUTT-is: „Klingeri ülevaatus" 37, „Kantiana ülevaatus" 91, jbc88t lk 36/38/39; skriptiga
-    „Valmis" lehed (Klinger 67, Kantiana 420, jbc88t 32) pisteliselt üle. Klingeri Morgensterni 80 Riegeri
+    Käsitsi VUTT-is: „Klingeri ülevaatus" 42, „Kantiana ülevaatus" 123, jbc88t lk 36/38/39; skriptiga
+    „Valmis" lehed (Klinger 63, Kantiana 388, jbc88t 32) pisteliselt üle. Klingeri Morgensterni 80 Riegeri
     vasteta lehte said v5 lugemi (t9zd42-118 tsükkel → v4) — ainult käsitsi. Ladina: ainult statuudid (jbc88t).
 16. **Alusmudeli kandidaadid (#858, 21.11):** Inkling 2 Mini null-lasuna trükis 8,8 % (Qwen alus 94,8 %,
     meie 0,4 %), kurrendis kõlbmatu 89,8 % (Qwen alus 54,6 %, meie 2,5 %) — null-lask ei ennusta
