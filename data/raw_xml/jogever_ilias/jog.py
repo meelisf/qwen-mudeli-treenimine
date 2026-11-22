@@ -8,7 +8,8 @@ sys.path.insert(0, str(Q / "scripts")); sys.path.insert(0, str(Q / "data" / "aa_
 from imaging import fit_to_grid
 from prompt import KURRENT_INSTRUCTION_V5
 import klapi
-SRC = next((ALL / "906943").glob("*"))
+SRCS = sorted(d for d in ALL.glob("9*/*") if (d / "page").is_dir())   # kõik laulud (906943 = 1. laul …)
+SRC = SRCS[0]
 (ALL / "lehed").mkdir(exist_ok=True); (ALL / "ocr").mkdir(exist_ok=True)
 
 
@@ -43,7 +44,8 @@ def ocr(p):
 
 
 tul = []
-for x in sorted((SRC / "page").glob("*.xml")):
+for x in sorted(x for SRC in SRCS for x in (SRC / "page").glob("*.xml")):
+    SRC = x.parent.parent
     G = read(x)
     if not G: continue
     jpg = SRC / (x.stem + ".jpg"); p = ALL / "lehed" / (x.stem + ".jpg")
