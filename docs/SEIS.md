@@ -818,5 +818,11 @@ ei tohi mälu järgi tsiteerida.
     vs liidetud GGUF: 5,1 vs 4,4 s/lk (+16 %), CER sama; Qwen 3.5 LoRA teisendus vajab upstream
     `convert_lora_to_gguf.py`. SenseNova-Loop-9B vaadatud, praegu ei ole kandidaat. Jälgida.
 
+17. **Eesti keel (22.11):** treeningmaterjalis praktiliselt puudub. Transkribuse „Estonian Court Records 19thC"
+    (Rahvusarhiiv, 176 lk, Uue-Põltsamaa vallakohus 1852–64, mudel 48361 CER 4,1 %) on „View only", taaskasutus keelatud.
+    Piloot vallakohtute ühistranskribeerimisega (`data/vallakohus/piloot/LOEMIND.md`): meie mudel eesti keelel
+    ~20–25 % CER, transkriptsioon ilma vormi/päise/kohtunike/allkirjadeta → segu-GT praegu ei kõlba. Tee: küsida
+    Rahvusarhiivilt GT + luba (vallakohtute tekstid, Saaga pildid) → treening → piloot uuesti.
+
 Punktid 5, 7, 9, 10 pärinevad
 `docs/arhiiv/treening-ja-inferentsi-koodi-ulevaade-20260828.md`-st.
