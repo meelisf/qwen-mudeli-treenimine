@@ -564,6 +564,32 @@ välja võetud lehed) → v6 eval EI ole v5 numbritega võrreldav; baasiks jooks
 Kasutaja 14.10: treeninguga ootame, enne otsitakse veel materjali (eriti ladina). Arutelus: Gemini lagi
 v6 holdoutil mõõta; 27B käsikirjamudel (2 × 27B Q4 ei mahu 5090-sse, 27B Q4 + trükk 9B Q6 napilt).
 
+### 3.4i Järgmise kurrendi andmestiku uued allikad (22.11.2026) — EHITAMATA, kõik ootab siin
+
+Kõik on **segu-GT** (read, `¬`, foliatsioon toorväljundist; sõnad editsioonist) või VUTT-i „Valmis".
+Iga allika kaust: `metadata.csv` (failinimi, transkriptsioon, allikas), `holdout.txt`, `images/`
+(hardlink). Märgendid kurrendi juhise järgi: ainult `<add>`, `<m>`; `<fw>`/`<catch>` maha (sisu jääb).
+
+| allikas | kaust | lehti | holdout | ehitaja | märkus |
+|---|---|---|---|---|---|
+| `kantiana_aa` | `data/aa_kant/gt` | 420 | 68 lk / 24 kirja | `aa_kant/ehita_gt.py` | 65fgpj ↔ AA X–XII (#860); 91 lk ülevaatusse (`gt/ylevaatus_lehed.tsv`) |
+| `klinger_parrot_rieger` | `data/parrot/gt` | 60 | 6 lk / 3 kirja | `parrot/ehita_gt_parrot.py` | szbnsm ↔ Rieger Anhang I (#664); VUTT-is tekst + 11 lk „Klingeri ülevaatus", seisund Toores |
+| `klinger_morgenstern_rieger` | `data/morgenstern/gt` | 7 | — (eval-kirjade lehti pole) | `morgenstern/ehita_gt_morgenstern.py` | #576 välja jäänud 38 lk, re-OCR kurrent-20261013; range lävi (TAU 0,3 / PLOKI 0,25: Rieger toimetab kuupäevi, lühendeid); 26 lk VUTT-is ülevaatusse |
+| `vasar_jbc88t` | `data/vasar/gt` | 32 | 3 lk | `vasar/ehita_gt_vutt.py` | VUTT „Valmis" (Vasar + kasutaja ülevaatus + `&` Gemini 3.8 Flashiga, VUTT PR #862); rea lõpu `-` → `¬`; lk 3 välja (on vutt_horedad-is) |
+
+**Topelt:** `scripts/kontrolli_topelt.py <kõik metadata.csv>` (võti = VUTT teos + leht failinimest) —
+22.11 seis: 0 kattuvust (Klinger ainult `klinger_vutt` 92 + uued erinevad lehed; Rocket: v5/v5m samuti
+ainult `klinger_vutt` 92). **Ära lisa VUTT-i käsikirja-„Valmis" lehti üldise `build_vutt_dataset.py
+--type hand` teega**, kui ülal olevad allikad on sees: Klinger 92 + jbc88t 32 tuleksid topelt.
+Kui VUTT-is ülevaatuslehti „Valmis"-iks märgitakse, ehita vastav allikas uuesti VUTT-ist (nt
+`rieger/klapitus/ehita_gt_vutt.py`) ja jooksuta topeltkontroll — sama leht ei tohi olla segu-GT-s ja
+VUTT-i „Valmis" allikas korraga (671arc-001 on seepärast `klinger_morgenstern_rieger`-ist välja jäetud).
+Kõrvalleid: `xix_read_1800_49` ↔ `xix_read_1850_99` 37 identset teksti (vana, kontrollimata).
+
+**Holdout:** Klingeri eval-kirjad (CXXXI, CXXXVIII, CLII, CXC, CXCVIII) — nende lehed ainult holdouti.
+**Pildinimed:** `kantiana_65fgpj-NNN`, `parrot_szbnsm-NNN`, `klinger_<teos>-NNN` (= klinger_vutt skeem),
+`vasar_jbc88t-<tüvi>`.
+
 ### 3.5 Retsept, kui vaja korrata
 
 `PYTHONUNBUFFERED=1 venv/bin/python scripts/train_kurrent.py --16bit` (alates 02.10; ilma PYTHONUNBUFFERED-ita jääb `| tee` logis loss puhvrisse; 29.08 jooks oli
