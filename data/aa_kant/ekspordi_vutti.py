@@ -36,6 +36,7 @@ for nr_s, d in sorted(seg.items(), key=lambda x: int(x[0])):
     disk = (ALL / "65fgpj" / (E.TYVI.format(nr) + ".txt")).read_text(encoding="utf-8")
     res = [list(E.rida(raw, s, c)) for raw, s, c in d["read"]]
     E.uusjoonda(d["read"], res, kirja_tekst(d["aa"]))
+    E.lopp_kontroll(d["read"], res)
     kovad = {i for i, (g, lipp, pehme) in enumerate(res)
              if lipp and not (pehme and E.ohutu_toores(d["read"][i][0].strip()))}
     if not kovad:

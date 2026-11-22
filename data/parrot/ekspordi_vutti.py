@@ -34,6 +34,7 @@ for nr_s, d in sorted(seg.items(), key=lambda x: int(x[0])):
     res = [list(E.rida(raw, s, c)) for raw, s, c in d["read"]]
     E.uusjoonda(d["read"], res, kirja_tekst(d["aa"]))
     E.puhasta_tarnid(d["read"], res)
+    E.lopp_kontroll(d["read"], res)
     kovad = {i for i, (g, lipp, pehme) in enumerate(res)
              if lipp and not (pehme and E.ohutu_toores(d["read"][i][0].strip()))}
     # lipurea naaber jääb toorkujule: Riegeri ümberjärjestus nihutab sõnu üle reapiiri (lk 9 r 10)

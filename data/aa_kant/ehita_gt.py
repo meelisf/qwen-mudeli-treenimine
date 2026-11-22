@@ -21,6 +21,8 @@ POOL = "-=‗⸗¬"
 TYVI = "1750-kantiana-briefe-an-kant-bd-1-65fgpj-{:03d}"
 
 
+SZ_TAASTUS = True   # ß toorväljundist (ainult AA/korpora; Riegeril ß korras)
+
 def conv(t):
     """Konventsioonierinevused, mis ei ole lugemiserinevus: ÿ/y, I/J, makron."""
     t = unicodedata.normalize("NFD", t).replace("̄", "")
@@ -129,10 +131,12 @@ def rida(raw, seg, c):
     if re.search(r"\(\?\)|\.\s\.\s\.", seg) or (not oma_sulud and re.search(r"[\[\]]", seg)):
         return seg, "AA toimetajamärk", False
     rt = {conv(tuum(x)[1]): tuum(x)[1] for x in r_plain.split()}
+    # korpora.org kaotab „ß" (rea lõpu „da" pro „daß", „Misverständni"): toores sõna ß-ga, AA ilma → toores
+    rt_sz = {conv(tuum(x)[1]).replace("ß", ""): tuum(x)[1] for x in r_plain.split() if "ß" in x}
     out = []
     for t in seg.split():
         a, k, l = tuum(t)
-        kand = rt.get(conv(k))
+        kand = rt.get(conv(k)) or (rt_sz.get(conv(k)) if SZ_TAASTUS and "ß" not in k else None)
         out.append(a + (kand if kand and kand != k else k) + l)
     # AA kirjutab „u“ lahti („und“) või lisab punkti („u.“): toorväljundi lühend jääb
     import difflib
@@ -186,6 +190,33 @@ def ploki_aa(R, segs):
     return " ".join(segs)
 
 
+
+def servad(pool, sa, sb):
+    """Kohaliku vaste servad sõnapiirini: kui vaste katab servasõnast alla poole, jääb see sõna
+    naaberreale (lk t9zd42-058: „…Kollegienrath / Kollegienrath Professor" — laiendus haaras sõna)."""
+    ws = sa
+    while ws > 0 and pool[ws - 1] != " ": ws -= 1
+    we = sa
+    while we < len(pool) and pool[we] != " ": we += 1
+    sa = min(we + 1, sb) if sa > ws and (sa - ws) * 2 > (we - ws) else ws
+    ws = sb
+    while ws > 0 and pool[ws - 1] != " ": ws -= 1
+    we = sb
+    while we < len(pool) and pool[we] != " ": we += 1
+    sb = max(ws - 1, sa) if sb < we and (we - sb) * 2 > (we - ws) else we
+    return sa, sb
+
+
+def ilma_naabri_korduseta(s, eel, jar, r):
+    """Servasõna, mis kordab naaberrea servasõna (toores real seda pole), maha."""
+    f = lambda w: re.sub(r"[^\w]", "", conv(w).lower())
+    w = s.split()
+    if len(w) > 1 and eel and f(w[0]) == f(eel.split()[-1]) and f(w[0]) != f(r.split()[0]):
+        w = w[1:]
+    if len(w) > 1 and jar and f(w[-1]) == f(jar.split()[0]) and f(w[-1]) != f(r.split()[-1]):
+        w = w[:-1]
+    return " ".join(w)
+
 def uusjoonda(read, res, R=None):
     """Teine ring lipuga plokkidele: AA paigutab kirja lõpu (vormel, koht/kuupäev, allkiri,
     järelkiri) teises järjekorras kui käsikiri. Iga lipuga rida otsitakse ploki AA-tekstist
@@ -217,9 +248,9 @@ def uusjoonda(read, res, R=None):
             if nimi and (sb - sa) > len(r) * 1.5:
                 res[x] = [r, "allkiri AA-ga ei klapi", False]
                 continue
-            while sa > 0 and pool[sa - 1] != " ": sa -= 1
-            while sb < len(pool) and pool[sb] not in " ": sb += 1
+            sa, sb = servad(pool, sa, sb)
             s = sonad(r, pool[sa:sb].strip())
+            s = ilma_naabri_korduseta(s, res[x - 1][0] if x > 0 else "", res[x + 1][0] if x + 1 < n else "", r)
             if r[-1:] in POOL and s[-1:].isalpha():
                 s += "¬"
             res[x] = [s, None, False]
@@ -244,6 +275,54 @@ def sonad(r_plain, seg):
     return " ".join(out)
 
 
+
+
+# päris lühisõnad/lühendid — need ei ole lõike tükid
+LUHISONAD = {"u", "d", "h", "s", "e", "a", "z", "b", "v", "i", "m", "n", "p", "f", "g", "c", "o", "r", "l", "k", "w",
+             "in", "zu", "an", "um", "so", "da", "es", "er", "ob", "im", "ab", "am", "wo", "ja", "du", "st", "et", "ad",
+             "de", "la", "le", "et", "si", "di", "nr", "dt", "sr", "hr", "fr", "ew", "dd", "pp", "ff", "ib", "ue", "ul"}
+
+
+def servatukk(g, r):
+    """GT rea esimene/viimane sõna on ≤2-täheline väiketäheline tükk, toores samas kohas pikem sõna
+    (lõige läks sõna sisse: t9zd42-058 „t. Seiner", 65fgpj-433 „ni sich")."""
+    gw, rw = g.split(), r.split()
+    if not gw or not rw:
+        return False
+    for k in (0, -1):
+        w, t = re.sub(r"[^\w]", "", gw[k]), re.sub(r"[^\w]", "", rw[k])
+        if 0 < len(w) <= 2 and w.islower() and len(t) >= 2 and w.lower() != t.lower() and w not in LUHISONAD:
+            return True
+    return False
+
+LOPP_TAU = 0.45
+
+
+def lopp_kontroll(read, res):
+    """Viimane värav pärast kõiki ringe: valmis GT rida toorrea vastu. Püüab vead, mis tekivad
+    ringide koosmõjus (65fgpj-477: toores jättis rea vahele → read nihkes; 707: allkiri → „Diener")."""
+    import difflib
+    from klapi import lev
+    puhas = lambda t: re.sub(r"<[^>]+>", "", t).strip()
+    for i, ((raw, _, _), x) in enumerate(zip(read, res)):
+        if x[1]:
+            continue
+        g, r = puhas(x[0]), puhas(raw)
+        if not g or not r:
+            continue
+        if ARHIIVIMARGE.match(r) or not re.search(r"[^\W\d_]", r):
+            continue
+        c = lev(r, g) / max(len(r), 1)
+        if c > LOPP_TAU:
+            res[i] = [raw.rstrip("\n"), f"lõppkontroll CER {c:.2f}", False]
+        elif servatukk(g, r):
+            res[i] = [raw.rstrip("\n"), "lõppkontroll: sõnatükk rea servas", False]
+        elif "[" in g and "[" not in r:
+            res[i] = [raw.rstrip("\n"), "lõppkontroll: AA sulg", False]
+        elif i > 0 and len(g) > 3 and difflib.SequenceMatcher(None, g, puhas(res[i - 1][0])).ratio() > 0.8 \
+                and difflib.SequenceMatcher(None, r, puhas(read[i - 1][0])).ratio() < 0.6:
+            res[i] = [raw.rstrip("\n"), "lõppkontroll: kordab eelmist rida", False]
+
 def main():
     seg = json.loads((ALL / "segmendid.json").read_text())
     import klapi
@@ -264,6 +343,7 @@ def main():
             continue
         res = [list(rida(raw, s, c)) for raw, s, c in d["read"]]
         uusjoonda(d["read"], res, kirja_tekst(d["aa"]))
+        lopp_kontroll(d["read"], res)
         read, lipud, pehmed = [], [], []
         for i, ((raw, s, c), (g, lipp, pehme)) in enumerate(zip(d["read"], res), 1):
             read.append(g)
