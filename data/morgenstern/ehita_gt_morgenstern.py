@@ -152,6 +152,8 @@ def rida(raw, seg, c):
             for x, y in zip(range(i1, i2), range(j1, j2)):
                 if rw[x] == "u" and sw[y] in ("und", "u."):
                     sw[y] = "u"
+                elif orto_valik(rw[x], sw[y]):           # käsikirja ortograafia: ß/ss, lühend (22.11)
+                    sw[y] = orto_valik(rw[x], sw[y])
     s = " ".join(sw)
     if lyhike and len(s.split()) < len(r_plain.split()):   # AA tõstis osa reast mujale (koht, kuupäev)
         return r, "AA lõigus sõnu vähem", True
@@ -263,6 +265,36 @@ def uusjoonda(read, res, R=None):
         i = j + 1
 
 
+
+
+def lyhend(r, e):
+    """Mudeli sõna r on editsiooni sõna e lühend (käsikirja kuju), editsioon kirjutas lahti:
+    - märgiga kärbe/kontraktsioon („Hochwohlgeb." ↔ „Hochwohlgeboren", „Hr." ↔ „Herr");
+    Ei ole: „der" ↔ „derselben", „gehorsamer" ↔ „gehorsamster" (teine sõna/vorm = lugemiserinevus)."""
+    if "<" in r or "<" in e:
+        return False
+    a, rc, rl = tuum(r); _, ec, el = tuum(e)
+    rcl, ecl = rc.lower(), ec.lower()
+    if len(rc) < 2 or len(ec) - len(rc) < 2 or rcl[0] != ecl[0] or not rc.isalpha():
+        return False
+    if rl[:1] in (".", ":") and el[:1] not in (".", ":"):
+        it = iter(ecl)
+        return all(ch in it for ch in rcl)
+    # märgita kuju ei loeta lühendiks: „wahrer"/„wahrester", „fordern"/„Forderungen" on lugemiserinevused
+    return False
+
+
+def orto_valik(r, e):
+    """Käsikirja ortograafia mudelist, kui editsioon normaliseeris (22.11): mudelil „ß", editsioonil „ss"
+    (Rieger; AA kirjutab ß välja — vastupidi mudelit ei usaldata), või mudeli kuju on lühend. → uus sõna | None."""
+    a_e, ec, l_e = tuum(e); _, rc, l_r = tuum(r)
+    if "ß" in rc and "ß" not in ec and conv(rc).replace("ß", "ss").lower() == conv(ec).lower():
+        return a_e + rc + l_e
+    if lyhend(r, e):
+        return a_e + rc + l_r
+    return None
+
+
 def sonad(r_plain, seg):
     """Konventsioonid toorväljundist: ÿ/y, I/J, makron samas sõnas; AA „und“/„u.“ → toores „u“."""
     import difflib
@@ -278,6 +310,8 @@ def sonad(r_plain, seg):
             for x, y in zip(range(i1, i2), range(j1, j2)):
                 if rw[x] == "u" and out[y] in ("und", "u."):
                     out[y] = "u"
+                elif orto_valik(rw[x], out[y]):          # käsikirja ortograafia (22.11)
+                    out[y] = orto_valik(rw[x], out[y])
     return " ".join(out)
 
 
