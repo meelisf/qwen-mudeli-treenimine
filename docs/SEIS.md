@@ -656,6 +656,9 @@ Rahvusarhiivi vastust eestikeelse vallakohtu GT kohta (§6 p 17; kasutaja tahab 
    `python3 scripts/build_kurrent_v7.py --lisa data/ra_vallakohus` → `data/kurrent_v7` (topelt peab olema 0/0).
 5. Treening: Rocketisse `metadata.csv`, `holdout.txt`, `projektid.csv` + UUED pildid (v5m pildid on Rocketis olemas;
    uued: kantiana/klinger/vasar/jogever/ra — kokku ~1 000 + 176); `train_kurrent.py --data-dir data/kurrent_v7`.
+   **Rocketis juba olemas (22.11):** `qwen3.5/data/jogever_ilias/` (232 pilti + metadata.csv + holdout.txt,
+   sha256 klapib LOSSiga) — staatiline, ei muutu. Kantiana/Klinger/vasar viia alles v7 ehitusel (VUTT-i ülevaatus
+   võib neid muuta). Rocketis v7 kokkupanek: v5m pildid + uute allikate `images/` hardlink `data/kurrent_v7/images`-isse.
    Eval eraldi: eesti (jogever 12. laul + ra holdout), Klinger, Kantiana, ladina (jbc88t) — §3.5 retsept.
 6. Pärast treeningut: vallakohtute piloot uuesti (`data/vallakohus/piloot/`); kui eesti CER < ~10 % → segu-GT
    ühistranskribeerimise peal (228 077 protokolli; vorm/päis/kohtunikud transkriptsioonis puudu — reegel vaja).
