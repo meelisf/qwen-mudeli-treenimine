@@ -20,6 +20,14 @@ VALJA = SIIN / "gt"
 VALJA_JATTA = {"003"}   # tühi leht, juba vutt_horedad
 
 
+
+def kurrendi_kuju(t):
+    """VUTT → kurrendi GT: clean_markup teeb ¬ → - (trükipoole reegel) — ¬ kaitstakse;
+    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <fw>/<catch> maha."""
+    t = clean_markup(t.replace("¬", "\ue000")).replace("\ue000", "¬")
+    t = re.sub(r"[⸗=]$", "¬", t, flags=re.M)
+    return re.sub(r"</?(?:fw|catch)>", "", t)
+
 def main():
     (VALJA / "images").mkdir(parents=True, exist_ok=True)
     read = []
@@ -28,8 +36,7 @@ def main():
         lid = tyvi.rsplit("jbc88t-", 1)[1]
         if lid in VALJA_JATTA or json.load(open(txt[:-4] + ".json")).get("status") != "Valmis":
             continue
-        t = clean_markup(open(txt, encoding="utf-8").read())
-        t = re.sub(r"</?catch>", "", t)
+        t = kurrendi_kuju(open(txt, encoding="utf-8").read())
         t = re.sub(r"(?<=[^\W\d_])-$", "¬", t, flags=re.MULTILINE)
         nimi = f"vasar_jbc88t-{lid}.jpg"
         dst = VALJA / "images" / nimi

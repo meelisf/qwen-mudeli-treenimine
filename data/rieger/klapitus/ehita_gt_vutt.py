@@ -24,6 +24,14 @@ HOLDOUT_LEHED = {l.strip().replace("parrot_", "")[:-4] for l in open(os.path.joi
                  if l.strip() and not l.startswith("#")}
 VALJA = os.path.join(SIIN, "klinger_gt_vutt")
 
+
+def kurrendi_kuju(t):
+    """VUTT → kurrendi GT: clean_markup teeb ¬ → - (trükipoole reegel) — ¬ kaitstakse;
+    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <fw>/<catch> maha."""
+    t = clean_markup(t.replace("¬", "\ue000")).replace("\ue000", "¬")
+    t = re.sub(r"[⸗=]$", "¬", t, flags=re.M)
+    return re.sub(r"</?(?:fw|catch)>", "", t)
+
 def kirjad():
     """Lehe kiri: joondus (671arc + t9zd42) → ülevaatuse partii → vastavus.txt (ainult 671arc/ffqg7z)."""
     k = {}
@@ -48,8 +56,7 @@ def main(lahe):
         kood = tyvi.rsplit("-", 2)[-2] + "-" + tyvi.rsplit("-", 1)[-1]
         if json.load(open(txt[:-4] + ".json")).get("status") != "Valmis":
             continue
-        tekst = clean_markup(open(txt, encoding="utf-8").read().replace("ſ", "s"))
-        tekst = re.sub(r"</?(?:fw|catch)>", "", tekst)   # kurrendi juhis: ainult <add>, <m>
+        tekst = kurrendi_kuju(open(txt, encoding="utf-8").read().replace("ſ", "s"))
         if not tekst.strip():
             continue
         nimi = f"klinger_{kood}.jpg"

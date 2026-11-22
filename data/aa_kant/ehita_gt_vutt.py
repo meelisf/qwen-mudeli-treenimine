@@ -18,6 +18,14 @@ ALLIKAS = "kantiana_vutt"
 VALJA = SIIN / "gt_vutt"
 
 
+
+def kurrendi_kuju(t):
+    """VUTT → kurrendi GT: clean_markup teeb ¬ → - (trükipoole reegel) — ¬ kaitstakse;
+    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <fw>/<catch> maha."""
+    t = clean_markup(t.replace("¬", "\ue000")).replace("\ue000", "¬")
+    t = re.sub(r"[⸗=]$", "¬", t, flags=re.M)
+    return re.sub(r"</?(?:fw|catch)>", "", t)
+
 def osa_lehed():
     """leht (int) → osa id (kiri)."""
     t = (SIIN / "parts_65fgpj.txt").read_text()
@@ -39,7 +47,7 @@ def main(lahe):
         nr = int(re.search(r"-(\d{3})\.txt$", txt).group(1))
         if json.load(open(txt[:-4] + ".json")).get("status") != "Valmis":
             continue
-        t = re.sub(r"</?(?:fw|catch)>", "", clean_markup(open(txt, encoding="utf-8").read()))
+        t = kurrendi_kuju(open(txt, encoding="utf-8").read())
         if not t.strip():
             continue
         nimi = f"kantiana_65fgpj-{nr:03d}.jpg"
