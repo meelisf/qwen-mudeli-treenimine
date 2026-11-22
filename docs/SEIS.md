@@ -624,7 +624,10 @@ väljundid välja) → `data/kurrent_v6/struktuur/{kokkuvote.md, lehed.tsv, v7_v
 - **gt_puudu = päris GT viga** (pildi järgi 2/2): GT-st puudub rida (esch_048133_12027) või kahe lehe laotuse teine pool
   on transkribeerimata (xixr_091222_0091 „Entwurf…"). 389 lk (2,1 %), holdoutis 0: xix_read_1850_99 143 (esch 15 %,
   xixr 9 %), xix_read_1800_49 46, bullinger 27, hanse_xvi 26, trolldom 24, aaeb 21, dta_sanders 18, dta_kosmos 15.
-  Õpetab mudelit teksti vahele jätma → **soovitus: v7-st välja** (`v7_valja_gt_puudu.txt`).
+  Õpetab mudelit teksti vahele jätma. **TEHTUD 22.11 (kasutaja otsus pärast 10 näidet):** pildi/teksti järgi
+  ~7/10 päris (puuduv rida, kuupäeva-/allkirjarida), 3/10 valehäire (rida GT-s lühenditega / veeris vahel / mudel
+  luges läbikumavat teksti) → kõik 389 v6-st eemaldatud (varukoopia `metadata.csv.enne-gt-puudu-20261122`),
+  v6 = 17 812 lehte. Bullingeri poolituse normaliseerimine jääb (kasutaja: talutav, mujal poolitused korras).
 - **topelt** (sõna kahel real): võrguallikates ~0 (veeris `<m>` kordab nime — Svea — ei ole viga).
 - **nihe**: bullinger 9 % = GT normaliseeris poolituse (käsikiri „ob- / angezeigte", GT tõstis terve sõna järgmisele
   reale) — kerge; dresdner_1665 45 % = teada rämps-allikas (gt_kontroll 76 % kandidaate, v6-s 165 lk) → kaaluda välja.
@@ -801,7 +804,7 @@ ei tohi mälu järgi tsiteerida.
     päiseread); (e) ladina materjali juurde (kasutaja 14.10) — 22.11: praegu ainult statuudid (jbc88t, §3.4i).
 
 15. **Järgmine kurrendi andmestik (v7) — allikad valmis, ehitus ootab (22.11).** Kõik detailid §3.4i.
-    v6 (18 201, xix_read topelt eemaldatud) − vana `klinger_vutt` 92 + `klinger_vutt` 155 + `kantiana_vutt` 388
+    v6 (17 812: xix_read topelt + 389 gt_puudu eemaldatud) − vana `klinger_vutt` 92 + `klinger_vutt` 155 + `kantiana_vutt` 388
     + `vasar_jbc88t` 32. Reegel: VUTT „Valmis" = treeningus; enne ehitust `kontrolli_topelt.py` 0/0.
     Rocket: `ssh -o BatchMode=yes hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee` (rate limit → üks sessioon).
     Käsitsi VUTT-is: „Klingeri ülevaatus" 42, „Kantiana ülevaatus" 123, jbc88t lk 36/38/39; skriptiga
