@@ -8,7 +8,7 @@ Tööjaotus: **`SPIKKER.md` = kuidas asju käivitada.** **See fail = mida me
 teame ja mis seisus oleme.** Lõpetatud uurimused: `docs/arhiiv/` — neid ei
 uuendata ja osa järeldusi seal EI KEHTI.
 
-Viimati uuendatud: **22.11.2026** (§3.4i, §6 p 15–16)
+Viimati uuendatud: **22.11.2026** (§3.4i–k, §6 p 15–17)
 
 ---
 
@@ -637,6 +637,38 @@ väljundid välja) → `data/kurrent_v6/struktuur/{kokkuvote.md, lehed.tsv, v7_v
 - **gt_lisa ei ole GT signaal**: v4 jättis lehe alguse/veerise vahele (blv3_1193882_0234: GT õige, mudel alustas r 21-st).
 - v6-s 626 lehte (hiljem lisatud) on mudeli lugemita — kontrollimata.
 
+### 3.4k v7 tegevusjuhend — Rahvusarhiivi vastuse järel (koostatud 22.11.2026)
+
+**Seis 22.11:** kõik allikad valmis, `scripts/build_kurrent_v7.py --kuiv` läbib vigadeta: **18 527 lehte, holdout 231**
+(v6 alles 17 720 + `kantiana_vutt` 388, `jogever_ilias` 232, `klinger_vutt` 155, `vasar_jbc88t` 32). Ootab ainult
+Rahvusarhiivi vastust eestikeelse vallakohtu GT kohta (§6 p 17; kasutaja tahab eesti kurrenti v7-sse).
+
+**A. Rahvusarhiiv saadab Transkribuse GT (176 lk PAGE XML + pildid):**
+1. Eksport → `data/raw_xml/ra_vallakohus/` (zip lahti eraldi kausta; skriptid väljaspool).
+2. `python3 scripts/page_gt.py data/raw_xml/ra_vallakohus --allikas ra_vallakohus --valja data/ra_vallakohus
+   --holdout-dok <üks raamat/dokument> --kontroll` — olekud FINAL/DONE/GT, pildid EXIF järgi püsti, mudeli
+   lugem + struktuurikontroll → `data/ra_vallakohus/kontroll.tsv`. Meie mudel loeb eesti kurrenti ~20–25 % CER-iga
+   (vallakohtute piloot) — kõrge CER on siin OOTUSPÄRANE, ei ole GT viga; vaata **gt_puudu/topelt** leide ja ridade
+   arvu vahet (mudel ≫ GT = pooleli leht, Jõgeveri 3. laul 0022). Kahtlased pildi järgi üle → uuesti `--jata`-ga.
+3. Kurrendi kuju: PAGE-st märgendeid ei tule. Vaata paar lehte: poolitus (`¬`? Transkribuse GT sageli `-`/`=` → `¬`),
+   veerised (vallakohtu vormil „Tähendused" veerg → `<m>`?), trükitud vormi tekst (kas GT-s on? kui jah, jääb).
+4. `python3 scripts/build_kurrent_v7.py --kuiv --lisa data/ra_vallakohus` → kontrollid rohelised →
+   `python3 scripts/build_kurrent_v7.py --lisa data/ra_vallakohus` → `data/kurrent_v7` (topelt peab olema 0/0).
+5. Treening: Rocketisse `metadata.csv`, `holdout.txt`, `projektid.csv` + UUED pildid (v5m pildid on Rocketis olemas;
+   uued: kantiana/klinger/vasar/jogever/ra — kokku ~1 000 + 176); `train_kurrent.py --data-dir data/kurrent_v7`.
+   Eval eraldi: eesti (jogever 12. laul + ra holdout), Klinger, Kantiana, ladina (jbc88t) — §3.5 retsept.
+6. Pärast treeningut: vallakohtute piloot uuesti (`data/vallakohus/piloot/`); kui eesti CER < ~10 % → segu-GT
+   ühistranskribeerimise peal (228 077 protokolli; vorm/päis/kohtunikud transkriptsioonis puudu — reegel vaja).
+
+**B. Luba ainult ühistranskribeerimisele (vallakohtud.ra.ee + Saaga), GT-d mitte:** v7 ilma ra-allikata (eesti =
+jogever 232 lk); vallakohtute segu-GT alles pärast v7 treeningut (punkt A6). Saaga pildid: kasutaja Chrome-sessioon
+(VAU), allalaadimine `explorer.php` pisipiltide kaudu (vt `data/vallakohus/piloot/LOEMIND.md`).
+
+**C. Vastust ei tule / keeldutakse:** ehita v7 kohe (`build_kurrent_v7.py` ilma `--lisa`), treeni; eesti = jogever.
+
+**Ära unusta:** `kontrolli_topelt.py` 0/0 peab olema KÕIGI allikatega koos; VUTT-is „Valmis" märgitud
+ülevaatuslehtede (Klinger 42, Kantiana 123, jbc88t 3) jaoks ehita vastav allikas enne v7-t uuesti (§3.4i p 7).
+
 ### 3.5 Retsept, kui vaja korrata
 
 `PYTHONUNBUFFERED=1 venv/bin/python scripts/train_kurrent.py --16bit` (alates 02.10; ilma PYTHONUNBUFFERED-ita jääb `| tee` logis loss puhvrisse; 29.08 jooks oli
@@ -811,6 +843,7 @@ ei tohi mälu järgi tsiteerida.
     + `vasar_jbc88t` 32. Reegel: VUTT „Valmis" = treeningus; enne ehitust `kontrolli_topelt.py` 0/0.
     Rocket: `ssh -o BatchMode=yes hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee` (rate limit → üks sessioon).
     **Ootab:** Rahvusarhiivi vastust eestikeelse GT kohta (p 17) — kasutaja tahab eesti materjali v7-sse.
+    **Tegevusjuhend vastuse järel: §3.4k** (`scripts/build_kurrent_v7.py`, `scripts/page_gt.py`; kuivkäivitus 22.11: 18 527 lk).
     22.11: esimene eestikeelne allikas olemas — `jogever_ilias` 232 lk / 5161 rida (Jõgeveri Iliase tõlge, 7 laulu, VUTT-i varasem Transkribuse töö).
     Käsitsi VUTT-is: „Klingeri ülevaatus" 42, „Kantiana ülevaatus" 123, jbc88t lk 36/38/39; skriptiga
     „Valmis" lehed (Klinger 63, Kantiana 388, jbc88t 32) pisteliselt üle. Klingeri Morgensterni 80 Riegeri
