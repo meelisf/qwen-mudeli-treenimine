@@ -1,5 +1,7 @@
 """Segu-GT: sõnatasandi erinevused toorväljundi (mudel) ja GT (editsioon) vahel — need on kohad,
-kus GT usaldab editsiooni mudeli asemel. Konventsioonid (ÿ/y, I/J, makron, ſ, suurtäht, kirjavahemärk) välja."""
+kus GT usaldab editsiooni mudeli asemel. Konventsioonid (ÿ/y, I/J, makron, ſ, suurtäht, kirjavahemärk) välja.
+Ainult mõõtmiseks (22.11: Kantiana 6816 sõna / 388 lk). Erinevuste lahendamiseks Geminit EI kasuta (loobutud).
+    cd data && python3 ../scripts/segu_erinevused.py"""
 import csv, json, re, sys, difflib, unicodedata
 from collections import Counter
 csv.field_size_limit(10**9)

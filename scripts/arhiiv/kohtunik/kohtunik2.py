@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# LOOBUTUD 22.11.2026 — EI KASUTATA. Gemini 3.8 Flash pildikohtunik mudeli↔editsiooni sõnaerinevustele.
+# Põhjus: pistekontrollis eksis lugemises (szbnsm-043 r4 valis mudeli „nicht", käsikirjas „jetzt"); kasutaja:
+# Gemini lugemiskvaliteet on kehvem kui meie mudelil, selle peale ei saa loota. Reapiiride nihked (Gemini
+# algne mõte) püüab nüüd ehitajate lopp_kontroll + scripts/piirivead.py. Tulemused: data/kohtunik/ (LOEMIND).
+# Teed (DATA = data/) eeldavad algset asukohta data/ all — siit käivitamiseks paranda DATA.
 """Kohtuniku 2. ring (22.11): ainult kohad, kus 1. ring EI valinud editsiooni (toores/muu/?).
 Sama küsimus vastupidise A/B järjekorraga eraldi päringus. Tulemus lisatakse 1. ringi faili väljale
 „otsus2"; kohtunik_rakendus võtab mudeli lugemi ainult siis, kui otsus == otsus2 == „toores".

@@ -2,6 +2,13 @@
 (2) sõna nihkunud üle reapiiri (toore rea viimane sõna = GT järgmise rea esimene vms),
 (3) rea alguses/lõpus fragment (≤2 tähte), mida toores real pole.
     python piirivead.py <segmendid.json> <gt metadata.csv> <pildinime eesliide>
+
+TÖÖTAB segu-GT-ga (toorread segmendid.json-ist, sama ridade arv). Tõlgendus (22.11):
+- „kordus"/„nihe" = päris kandidaadid, aga enamik järelejäänuid on MUDELI enda kordus toores väljundis
+  („die / die"), mille GT parandab — vaata toores vs GT kõrvuti enne, kui vigaseks nimetad;
+- „fragment" on mürane (initsiaalid „C Garve", „Ew. W."); päris sõnatükid püüab ehitaja lopp_kontroll.
+EI SOBI: VUTT-i teksti võrdlus vana toorkujuga rea indeksi järgi, kui ridade arv erineb (22.11 andis
+8 valehäiret t9zd42 lehtedel) — siis joonda read enne sisu järgi.
 """
 import csv, json, re, sys, unicodedata
 csv.field_size_limit(10**9)
