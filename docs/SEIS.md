@@ -809,6 +809,7 @@ ei tohi mälu järgi tsiteerida.
     v6 (17 812: xix_read topelt + 389 gt_puudu eemaldatud) − vana `klinger_vutt` 92 + `klinger_vutt` 155 + `kantiana_vutt` 388
     + `vasar_jbc88t` 32. Reegel: VUTT „Valmis" = treeningus; enne ehitust `kontrolli_topelt.py` 0/0.
     Rocket: `ssh -o BatchMode=yes hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee` (rate limit → üks sessioon).
+    **Ootab:** Rahvusarhiivi vastust eestikeelse GT kohta (p 17) — kasutaja tahab eesti materjali v7-sse.
     Käsitsi VUTT-is: „Klingeri ülevaatus" 42, „Kantiana ülevaatus" 123, jbc88t lk 36/38/39; skriptiga
     „Valmis" lehed (Klinger 63, Kantiana 388, jbc88t 32) pisteliselt üle. Klingeri Morgensterni 80 Riegeri
     vasteta lehte said v5 lugemi (t9zd42-118 tsükkel → v4) — ainult käsitsi. Ladina: ainult statuudid (jbc88t).
@@ -823,6 +824,11 @@ ei tohi mälu järgi tsiteerida.
     Piloot vallakohtute ühistranskribeerimisega (`data/vallakohus/piloot/LOEMIND.md`): meie mudel eesti keelel
     ~20–25 % CER, transkriptsioon ilma vormi/päise/kohtunike/allkirjadeta → segu-GT praegu ei kõlba. Tee: küsida
     Rahvusarhiivilt GT + luba (vallakohtute tekstid, Saaga pildid) → treening → piloot uuesti.
+    **22.11 kiri saadetud** Rahvusarhiivi (Helen Rohtmets, palve vahendada): (1) Transkribuse 176 lk GT PAGE XML
+    + pildid, (2) luba vallakohtute transkriptsioonid + Saaga pildid treeninguks. Vastu pakutud: treenitud mudel /
+    masintranskriptsioonid ja meie treeningmaterjal (VUTT-is niikuinii avalik). **Kasutaja soov: vähemalt natuke
+    eestikeelset materjali v7-sse** → v7 ehitus ootab vastust; GT tulekul: PAGE XML → kurrendi kuju (¬, <m>/<add>),
+    struktuurikontroll + topelt, holdouti üks dokumendiosa eraldi (eesti alam-CER).
 
 Punktid 5, 7, 9, 10 pärinevad
 `docs/arhiiv/treening-ja-inferentsi-koodi-ulevaade-20260828.md`-st.
