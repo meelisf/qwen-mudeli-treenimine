@@ -593,6 +593,11 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
   `servad()`, ß-taastus (ainult AA), `lopp_kontroll` (rida toorrea vastu: CER > 0,45, kordab eelmist, AA sulg,
   sõnatükk servas → lipp). VUTT-is `klapitus_uuendus.py` (PR #867): 126 lehte, 36 Valmis → ülevaatus.
   Kontroll: `scripts/piirivead.py <segmendid.json> <metadata.csv> <eesliide>`.
+- **Käsikirja ortograafia (22.11):** mudeli ja editsiooni sõnaerinevuses jääb editsioon, v.a `orto_valik`: mudelil
+  „ß" ja editsioonil „ss" (Rieger normaliseerib; AA vastupidi EI) ja märgiga lühend (AA kirjutab lahti: „öffentl.",
+  „Wohlgeb:") → mudeli kuju; 147 kohta, VUTT-is uuendatud. Märgita lühend jäi välja („kein"/„keinen" on vorm).
+- **Gemini pildikohtunik katsetatud ja LOOBUTUD (22.11):** pistekontrollis eksis lugemises (szbnsm-043 „nicht" pro
+  „jetzt"); kasutaja: Gemini lugemiskvaliteet on kehvem kui meie mudelil. `data/kohtunik*.py` alles, ei kasutata.
 - **Topelt:** `scripts/kontrolli_topelt.py` (võti = VUTT teos + leht; ka identne tekst) peab andma 0/0.
   22.11 kooslus (v6 ilma klinger_vutt + kolm allikat): 0/0. Rocket: v5/v5m-s ainult vana `klinger_vutt` 92.
   **Ära kasuta üldist `build_vutt_dataset.py --type hand` teed** — tooks samad lehed teise nime all.
