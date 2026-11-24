@@ -692,6 +692,35 @@ kasutusel/tagasi/ootel/vaadatud/uus/ebaoluline, reapõhine = ebaoluline). Korduv
 praegu jäid nt EMIL-i sedelkataloogi 57 Valmis lehte välja, sest kurrendi poolel automaatset teed polnud (trükil on);
 (2) trükilehed §3.4l; (3) üliõpilase kontrollitud ra_et holdout VUTT-ist (kogu rahvusarhiiv-gt, VUTT PR #872).
 
+### 3.4m v8 tööjärjekord (kasutaja 24.11.2026; aega on — korda teha)
+
+**Fookus:** 16.–19. saj **ladina, saksa, rootsi, eesti**; **prantsuse** veidi (Kanti kirjad, valgustusaja Tartu
+ülikooli kirjavahetus). Ükski üksik sari ei tohi domineerida → kvoodid sarja kohta. Maht ~35 000 lk on mudelile
+OK (9B + LoRA r=64; b-straub 1B treenis 21 000 lk), risk on tasakaal ja hind (~8 700 sammu ≈ 40 h ≈ 80 €, Rocketi
+töö limiit 48 h → vahepunktid/--resume; v7 kaokõvera järgi kaaluda 1–1,5 epohhi; alatreeningu korral r=128).
+
+0. **v7 tulemus** (töö 3914228, ~25.11 hommik): GGUF, eval v7 holdoutil segmentide kaupa (rootsi, saksa kurrent,
+   ladina, eesti) vs lähtetase `kurrent-20261013-Q8_0-v7holdout`; eesti CER; kaokõver → epohhide otsus.
+1. **Stiil lukku** (`docs/gt-stiil.md`): täitekriips `—`, u-kaar `ū`→`u`, toimetaja märkused välja, `<fw>`, `ſ`→`s`,
+   makron. **Üks ühine teisendusmoodul** kõigile ehitajatele (praegu `kurrendi_kuju` igas ehitajas eraldi → triiv).
+2. **Ehitajad ühe malli järgi** (metadata.csv, holdout.txt terved dokumendid, images/, kontroll.tsv):
+   a) üldine PAGE/ALTO ehitaja (`scripts/gt_read.py` alus): READ Bozen (1. prioriteet), mkn Herrnhut, Leopold I,
+      FONDUE-DE-MSS-18, Frauen* im Fokus, Fanny, lassberg (topeltlehed välja), Frihetstiden, Göteborg (kvoot);
+   b) kärpiv (ra_et_gt mall): Soome kohtud sub500 (kahelehepildid, IN_PROGRESS välja);
+   c) editsioonipõhine lehe-GT (TEI → leht, build_dta_kosmos mall): Escher (13k, asendab Matcheri-Escheri),
+      Humboldt, Nägeli — eraldi samm, stiiliteisendus + kvoot.
+3. **Kontrollid igale allikale:** mudeli pikkuse suhe (osaline GT), puuduvad read (`ra_et_puudu`), topelt-GT,
+   sõnavead; **silmaga pistekontroll** (`piste.html`, 20–40 lk allika kohta) — allikas läheb sisse alles pärast
+   kasutaja ülevaatust.
+4. **Tasakaal:** kvoot sarja kohta (nt ≤ ~1 500 lk; ka olemasolevad xix_read, dta_kosmos ~2 500), ajastu- ja
+   keelejaotuse tabel enne ehitust; uutele allikatele oma holdout.
+5. **VUTT:** `vutt_kasikiri` (KÕIK Valmis käsikirjalehed, sh EMIL), trükilehed (§3.4l), ra_et holdout VUTT-ist
+   (kogu rahvusarhiiv-gt, üliõpilase kontroll).
+6. **Prantsuse:** registrist 17.–18. saj prantsuse kirjad/käsikirjad (HTR-United, FoNDUE FR-MSS, CATMuS modern) —
+   väike osa (~3–5 %).
+7. Kuiv ehitus → topelt 0/0 → lähtetase uuel holdoutil → treening.
+Allikad ja otsused: `docs/allikad-register.tsv` (ootel ⭐ = v8 kandidaadid koos pistekontrolli tulemustega).
+
 ### 3.4l v7: trükilehed käsikirjamudeli treeningusse (otsus 22.11.2026, ehitamata)
 
 **Mõte (kasutaja):** kaks mudelit jäävad (trükk 8080, käsikiri 8081), aga käsikirjamudel õpib ka varauusaegset
