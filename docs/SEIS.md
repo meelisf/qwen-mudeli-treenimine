@@ -683,6 +683,9 @@ kantiana 4,1 %, klinger 5,3 %, vasar 2,9 % → tootmismudel 8081 v7 holdoutil �
 ükski oluline segment ei tohi halveneda (kasutaja 24.11). ra_et lähtetase (kontrolli CER, märgenditeta): 12,0 %,
 holdout 12,9 %.
 
+**Allikate register: `docs/allikad-register.tsv`** (24.11, `scripts/allikad_otsing.py` — HF API + HTR-United, olekud
+kasutusel/tagasi/ootel/vaadatud/uus/ebaoluline, reapõhine = ebaoluline). Korduv kontroll: sama käsk; „uus“ = läbi vaatamata.
+24.11 esmane sõelumine: ⭐ lassberg-letters-htr (saksa kirjad, lk), finnish-court-records-sub500 (rootsi, lk), DiEm_HTR (taani gooti).
 **GT tavad ja nende ühtlustamine: `docs/gt-stiil.md`** (elav stiilijuhend, 24.11 — uued leiud sinna).
 **Järgmine ring (v8) — lisada (24.11):** (1) üldine allikas `vutt_kasikiri` = KÕIK VUTT-i Valmis käsikirjalehed
 (`build_vutt_dataset.py --type hand` + kurrendi_kuju), v.a teosed, millel on oma allikas (klinger/kantiana/vasar) —
