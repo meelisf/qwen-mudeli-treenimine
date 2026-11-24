@@ -31,8 +31,8 @@ Hindamine (`eval_kurrent.py`) loeb samaväärseks ainult selle, mida treening-GT
 2. **Kõik VUTT-i Valmis käsikirjalehed** üldise allikana `vutt_kasikiri` (vt SEIS §3.4k „Järgmine ring").
 3. **ra_et holdout VUTT-ist** (kogu `rahvusarhiiv-gt`, töökollektsioon `ws_66glk8`; üliõpilane parandab, Valmis
    → GT; vastavus `data/ra_et_v7/vutt_olek.json`). Üliõpilase/kasutaja leitud tavad → siia tabelisse.
-4. **u-kaar** (kurrendi u kohal olev kaar, eristab u-d n-ist): meie GT-s ei märgita (v7-s  ~36×, need on lühendid).
-   READ Bozen märgib  (9 632×) → ehitusel  → ; teised makronid (lühendusmärgid) jäävad. Sama kontroll iga uue
-   allika juures (DTA/Transkribuse GT võib u-kaart märkida ka /-na).
+4. **u-kaar** (kurrendi u kohal olev kaar, eristab u-d n-ist): meie GT-s ei märgita (v7-s `ū` ~36×, need on lühendid).
+   READ Bozen märgib `ū` (9 632×) → ehitusel `ū` → `u`; teised makronid (lühendusmärgid) jäävad. Sama kontroll iga uue
+   allika juures (DTA/Transkribuse GT võib u-kaart märkida ka `ŭ`/`ü`-na).
 5. ra_et GT sõnavead (`data/ra_et_v7/sonavead.tsv`, ~0,07 % sõnadest): jäävad sisse (kasutaja 24.11), aga kui
    VUTT-i kontroll näitab süstemaatilist viga („jelle" → „selle"), parandada ehitusel nimekirjaga.
