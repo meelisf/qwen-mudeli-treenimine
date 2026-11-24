@@ -144,8 +144,14 @@ def htru_kirjed():
     return out
 
 
+ARHIIVID = {"Riksarkivet", "Kansallisarkisto", "Rahvusarhiiv", "aarhus-city-archives", "Arkivverket", "rigsarkivet",
+            "RA-Data-Science", "dh-unibe", "SBB", "ONB", "BnL", "KBNLresearch", "ubtue", "mpilhlt"}
+
+
 def skoor(k):
     s = 0
+    if k["platvorm"] == "huggingface" and k["nimi"].split("/")[0] in ARHIIVID:
+        s += 4      # arhiivide/raamatukogude andmestikel sageli märgendid puudu (Kansallisarkisto/finnish_court_records jäi 24.11 nägemata)
     if k["_keeled"] & HUVI_KEELED:
         s += 3
     s += min(3, len(set(m.group(0).lower() for m in POS.finditer(k["_tekst"]))))
