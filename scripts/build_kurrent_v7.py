@@ -5,7 +5,9 @@ v7 = v6 (17 812 lk: xix_read topelt + 389 gt_puudu eemaldatud) − v6 `klinger_v
      + ALLIKAD (VUTT-ist / Transkribusest ehitatud GT kaustad) + --lisa <kaust> (nt Rahvusarhiivi GT).
 Iga allika kaust: metadata.csv (failinimi, transkriptsioon, allikas), holdout.txt (failinimed), images/.
 Pildid hardlink-itakse; sisendkaustu ei muudeta. Holdout = v6 holdout (v.a klinger_vutt) + allikate holdout.
-Kontrollid: pilt olemas, nimekonflikt, keelatud märgendid (<fw>, <catch>, <cs>), tühi tekst; lõpus
+Lehenumber → <fw> (24.11, kasutaja otsus A; VUTT ADR 0070): kõigis allikates teisendab fw_kuju lehe alguse
+numbrirea (tavarida või <m>) <fw>-iks, vt fw_kuju. Allikas, kus <fw> juba on (ra_et geomeetriast), jääb puutumata.
+Kontrollid: pilt olemas, nimekonflikt, keelatud märgendid (<catch>, <cs> …), tühi tekst; lõpus
 scripts/kontrolli_topelt.py peab andma 0/0 (muidu VIGA, ehitust ei kasuta).
 
   python3 scripts/build_kurrent_v7.py --kuiv                       # ainult statistika + kontrollid
@@ -24,7 +26,49 @@ ALLIKAD = [Path("data/rieger/klapitus/klinger_gt_vutt"),   # klinger_vutt 155 (M
            Path("data/aa_kant/gt_vutt"),                   # kantiana_vutt 388
            Path("data/vasar/gt"),                          # vasar_jbc88t 32 (ladina, statuudid)
            Path("data/jogever_ilias")]                     # jogever_ilias 232 (eesti keel)
-KEELATUD = re.compile(r"</?(fw|catch|cs|i|b|f|hi|ann\d*)\b")
+KEELATUD = re.compile(r"</?(catch|cs|i|b|f|hi|ann\d*)\b")
+# Allikad, kus <fw> otsustati ehitaja geomeetriast (ka „pole lehenumbrit"); tekstireegel neid ei puutu —
+# kärped on üksiklehed, spreadi-haru teeks protokolli numbritest (6. … 7.) <fw>-i (ra_et, 24.11)
+FW_GEOMEETRIA = {"ra_et"}
+FW_NR = re.compile(r"[-–—\s]*(\d{1,4})[.,]?[-–—\s]*")
+
+
+def _nr(rida):
+    """Ainult numbrist koosneva rea (ka <m>-is) number; aastaarv 1600–1999 ei ole lehenumber."""
+    m = FW_NR.fullmatch(re.sub(r"</?m>", "", rida.strip()))
+    if not m or (len(m.group(1)) == 4 and 1600 <= int(m.group(1)) <= 1999):
+        return None
+    return int(m.group(1))
+
+
+def fw_kuju(t):
+    """Lehenumber → <fw>…</fw> (tekstipõhine, geomeetriat v6-s enam ei ole). → (uus tekst, teisendatud ridu).
+
+    Lehe esimene numbririda (esimesel real või teisel, kui esimene on <m>) on lehenumber, v.a kui hiljem on
+    ka N+1 JA N+2 eraldi real — siis on see lõigu-/tunnistajanumber (aaeb, hanse: „33 / 34 / 35"; v6-s 32 lk).
+    Spread (kaks lehekülge pildil, bergskollegium 430 … 431): parema lehe N+1 täpselt üks kord → samuti <fw>.
+    Mõõdetud 24.11 (v6 + VUTT-allikad): fw 1 750, + spreadi parem 1 233, nummerdus 32. Pildivalim 16 lehest
+    14 õiged; teadaolev viga: üksik tunnistaja-/lõigunumber lehe alguses (aaeb „10"), kui järgmisi samal lehel pole."""
+    if "<fw>" in t:
+        return t, 0
+    L = t.split("\n")
+    k = None
+    for i, l in enumerate(L[:2]):
+        if _nr(l) is not None:
+            k = i; break
+        if not l.strip().startswith("<m>"):
+            break
+    if k is None:
+        return t, 0
+    n = _nr(L[k]); rest = [_nr(l) for l in L[k + 1:]]
+    if n + 1 in rest and n + 2 in rest:
+        return t, 0
+    sihid = [k] + ([k + 1 + rest.index(n + 1)] if rest.count(n + 1) == 1 else [])
+    for i in sihid:
+        L[i] = f"<fw>{re.sub(r'</?m>', '', L[i]).strip()}</fw>"
+    if k:                                    # juhise järgi lehe esimeseks reaks (eespool olnud <m> järele)
+        L.insert(0, L.pop(k))
+    return "\n".join(L), len(sihid)
 KUIV = "--kuiv" in sys.argv
 for i, a in enumerate(sys.argv):
     if a == "--lisa":
@@ -44,9 +88,11 @@ def main():
     rows, ho, nimed = [], [], {}
     base = list(csv.DictReader(open(BASE / "metadata.csv", encoding="utf-8")))
     cols = ["failinimi", "transkriptsioon", "allikas"]
+    fw_stat = Counter()
     for r in base:
         if r["allikas"] in ASENDUB:
             continue
+        r["transkriptsioon"], nfw = fw_kuju(r["transkriptsioon"]); fw_stat[r["allikas"]] += nfw
         rows.append((BASE, r)); nimed[os.path.basename(r["failinimi"])] = "v6"
     v6ho = [l for l in open(BASE / "holdout.txt", encoding="utf-8")]
     alles = {os.path.basename(r["failinimi"]) for _, r in rows}
@@ -67,6 +113,8 @@ def main():
                 vead.append(f"tühi tekst {k}/{n}")
             if KEELATUD.search(r["transkriptsioon"]):
                 vead.append(f"keelatud märgend {k}/{n}: {KEELATUD.search(r['transkriptsioon']).group(0)}")
+            if r["allikas"] not in FW_GEOMEETRIA:
+                r["transkriptsioon"], nfw = fw_kuju(r["transkriptsioon"]); fw_stat[r["allikas"]] += nfw
             rows.append((k, r)); stat[r["allikas"]] += 1
             if n in hn:
                 ho.append(f"{r['allikas']}\timages/{n}\n")
@@ -74,6 +122,8 @@ def main():
           f"{sum(1 for l in ho if not l.startswith('#'))}")
     for a, n in sorted(stat.items(), key=lambda x: -x[1]):
         print(f"  {a:28} {n}")
+    print(f"<fw> teisendatud (fw_kuju) {sum(fw_stat.values())}: "
+          + ", ".join(f"{a} {n}" for a, n in fw_stat.most_common(12) if n))
     for v in vead[:20]:
         print("VIGA", v)
     if vead:

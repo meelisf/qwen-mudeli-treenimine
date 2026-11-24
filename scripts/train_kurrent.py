@@ -59,7 +59,7 @@ from trl import SFTTrainer, SFTConfig
 from transformers import TrainerCallback
 from unsloth.trainer import UnslothVisionDataCollator
 from PIL import Image as PILImage
-from prompt import KURRENT_INSTRUCTION_V5   # v5: <add> lisamiskohas (prompt.py)
+from prompt import KURRENT_INSTRUCTION_V7   # v7: <add>, <m>, lehenumber <fw> (prompt.py, 24.11)
 
 TEST_MODE = "--test" in sys.argv
 if TEST_MODE:
@@ -81,7 +81,8 @@ BATCH = 1                           # --batch=N
 GRAD_ACC = 4 if TEST_MODE else 8    # --grad-acc=N
 NO_GC = "--no-gc" in sys.argv       # gradient checkpointing välja
 WORKERS = 0                         # --workers=N
-# Andmestik ja juhis käivad koos: KURRENT_INSTRUCTION_V5 (<add>, <m>) eeldab v5m GT-d.
+# Andmestik ja juhis käivad koos: KURRENT_INSTRUCTION_V7 (<add>, <m>, <fw>) eeldab v7 GT-d (fw_kuju).
+# v5/v6 GT-ga treenimiseks oli V5 (git ajalugu).
 # Vana data/kurrent (v4) ei sisalda märgendeid — selle jaoks anna --data-dir selgesõnaliselt.
 DATA_DIR = "data/kurrent_v5m"       # --data-dir=<kaust>
 
@@ -237,7 +238,7 @@ def _load_holdout(path):
     return holdout
 
 
-_JUHIS_TOKENEID = len(tokenizer.tokenizer(KURRENT_INSTRUCTION_V5)["input_ids"])
+_JUHIS_TOKENEID = len(tokenizer.tokenizer(KURRENT_INSTRUCTION_V7)["input_ids"])
 _MALLI_VARU = 32  # chat template'i tokenid + tühi <think>-plokk
 
 
@@ -317,7 +318,7 @@ class KurrentAndmestik:
                 {
                     "role": "user",
                     "content": [
-                        {"type": "text",  "text":  KURRENT_INSTRUCTION_V5},
+                        {"type": "text",  "text":  KURRENT_INSTRUCTION_V7},
                         {"type": "image", "image": s["img"]},
                     ],
                 },
@@ -450,7 +451,7 @@ for test_image_path in test_images:
     print(f"\nTestpilt: {test_image_path.name}")
 
     messages = [{"role": "user", "content": [
-        {"type": "text",  "text":  KURRENT_INSTRUCTION_V5},
+        {"type": "text",  "text":  KURRENT_INSTRUCTION_V7},
         {"type": "image"},
     ]}]
     input_text = tokenizer.apply_chat_template(

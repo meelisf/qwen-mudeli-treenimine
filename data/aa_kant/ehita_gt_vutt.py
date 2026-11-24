@@ -3,7 +3,7 @@
 
 Asendab segu-GT allika kantiana_aa (gt/): 420 lehte kirjutati VUTT-i ja märgiti „Valmis"
 (VUTT PR #866); edaspidi on VUTT tõeallikas (ülevaatuselt „Valmis"-iks saanud lehed tulevad kaasa).
-Teisendus: clean_markup; <fw>/<catch> märgend maha (kurrendi juhis). Holdout = gt/holdout.txt (68 lk,
+Teisendus: clean_markup; <catch> märgend maha, <fw> jääb (v7, 24.11). Holdout = gt/holdout.txt (68 lk,
 üks kiri kirjutaja kohta) + ülevaatuselt lisanduvad lehed samast kirjast (lehe osa järgi, parts_65fgpj.txt).
 
   cd data/aa_kant && ../../venv/bin/python ehita_gt_vutt.py <lähtekaust: VUTT-i 65fgpj kaust>
@@ -21,10 +21,10 @@ VALJA = SIIN / "gt_vutt"
 
 def kurrendi_kuju(t):
     """VUTT → kurrendi GT: clean_markup teeb ¬ → - (trükipoole reegel) — ¬ kaitstakse;
-    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <fw>/<catch> maha."""
+    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <catch> maha, <fw> jääb (v7 juhis p 8, 24.11)."""
     t = clean_markup(t.replace("¬", "\ue000")).replace("\ue000", "¬")
     t = re.sub(r"[⸗=]$", "¬", t, flags=re.M)
-    return re.sub(r"</?(?:fw|catch)>", "", t)
+    return re.sub(r"</?catch>", "", t)
 
 def osa_lehed():
     """leht (int) → osa id (kiri)."""

@@ -27,10 +27,10 @@ VALJA = os.path.join(SIIN, "klinger_gt_vutt")
 
 def kurrendi_kuju(t):
     """VUTT → kurrendi GT: clean_markup teeb ¬ → - (trükipoole reegel) — ¬ kaitstakse;
-    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <fw>/<catch> maha."""
+    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <catch> maha, <fw> jääb (v7 juhis p 8, 24.11)."""
     t = clean_markup(t.replace("¬", "\ue000")).replace("\ue000", "¬")
     t = re.sub(r"[⸗=]$", "¬", t, flags=re.M)
-    return re.sub(r"</?(?:fw|catch)>", "", t)
+    return re.sub(r"</?catch>", "", t)
 
 def kirjad():
     """Lehe kiri: joondus (671arc + t9zd42) → ülevaatuse partii → vastavus.txt (ainult 671arc/ffqg7z)."""

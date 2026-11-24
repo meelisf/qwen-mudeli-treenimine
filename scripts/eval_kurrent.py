@@ -10,6 +10,7 @@ kettale, nii et hiljem saab neid ka silmaga kõrvuti vaadata.
   python scripts/eval_kurrent.py models/qwen3.5-ocr-kurrent-20260828
   python scripts/eval_kurrent.py --prompt print               # INSTRUCTION, mitte KURRENT_INSTRUCTION
   python scripts/eval_kurrent.py --prompt kurrent_v5 models/… # v5 mudel (<add>-juhis)
+  python scripts/eval_kurrent.py --prompt kurrent_v7 models/… # v7 mudel (+ lehenumber <fw>)
   python scripts/eval_kurrent.py --limit 10                   # kiire proov
   python scripts/eval_kurrent.py --resume                     # jätka pooleli jäänut
   python scripts/eval_kurrent.py --name kordus-2026xxxx        # muu väljundikaust
@@ -82,7 +83,7 @@ from PIL import Image as PILImage
 
 sys.path.insert(0, str(Path(__file__).parent))
 from imaging import MAX_PIXELS, fit_to_grid
-from prompt import INSTRUCTION, KURRENT_INSTRUCTION, KURRENT_INSTRUCTION_V5
+from prompt import INSTRUCTION, KURRENT_INSTRUCTION, KURRENT_INSTRUCTION_V5, KURRENT_INSTRUCTION_V7
 from lyhend_makron import makroniks
 
 csv.field_size_limit(10 ** 7)
@@ -156,8 +157,8 @@ if RESAMPLE not in ("lanczos", "bicubic"):
     sys.exit(1)
 RESAMPLE_FILTER = PILImage.LANCZOS if RESAMPLE == "lanczos" else PILImage.BICUBIC
 
-if PROMPT_KIND not in ("kurrent", "kurrent_v5", "print"):
-    print("Viga: --prompt peab olema 'kurrent', 'kurrent_v5' või 'print'")
+if PROMPT_KIND not in ("kurrent", "kurrent_v5", "kurrent_v7", "print"):
+    print("Viga: --prompt peab olema 'kurrent', 'kurrent_v5', 'kurrent_v7' või 'print'")
     sys.exit(1)
 
 # Teenus (kataloogi-jalgimine-ja-ocr.py) saadab käsikirjamudelile praegu
@@ -165,7 +166,7 @@ if PROMPT_KIND not in ("kurrent", "kurrent_v5", "print"):
 # on selleks, et selle vahe saaks lõpuks ära mõõta.
 # kurrent_v5 = v5 andmestikuga treenitud mudel (<add> lisamiskohas); vana mudelit
 # hinda tema enda juhisega (kurrent), muidu ei ole võrdlus aus.
-PROMPT = {"kurrent": KURRENT_INSTRUCTION, "kurrent_v5": KURRENT_INSTRUCTION_V5,
+PROMPT = {"kurrent": KURRENT_INSTRUCTION, "kurrent_v5": KURRENT_INSTRUCTION_V5, "kurrent_v7": KURRENT_INSTRUCTION_V7,
           "print": INSTRUCTION}[PROMPT_KIND]
 
 if not HOLDOUT_PATH.exists():
@@ -278,11 +279,11 @@ def cer(ref: str, hyp: str) -> float:
     return editdistance.eval(ref, hyp) / len(ref)
 
 
-MARGENDID = re.compile(r"</?(?:m|add)>")
+MARGENDID = re.compile(r"</?(?:m|add|fw)>")   # fw: v7 lehenumber (24.11)
 
 
 def tagideta(text: str) -> str:
-    """<m>/<add> märgendid maha, sisu alles (vt CER-i arvutus)."""
+    """<m>/<add>/<fw> märgendid maha, sisu alles (vt CER-i arvutus)."""
     return MARGENDID.sub("", text)
 
 
@@ -476,6 +477,7 @@ for allikas, failinimi, hyp in rows:
         "cer_raw": round(cer(ref_raw, hyp_raw), 4),
         "gt_m": ref_raw.count("<m>"), "out_m": hyp_raw.count("<m>"),
         "gt_add": ref_raw.count("<add>"), "out_add": hyp_raw.count("<add>"),
+        "gt_fw": ref_raw.count("<fw>"), "out_fw": hyp_raw.count("<fw>"),
     })
 rows = tulemused
 

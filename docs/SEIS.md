@@ -862,8 +862,11 @@ ei tohi mälu järgi tsiteerida.
         nurksulgudeta + ≥6 rida (aadresslehed välja). Servaread välja — kasutaja otsus „vaatame hiljem".
 
 14. **v6 lahtised (14.10):** (a) aaeb part-2 (`…_4428135_…`, 68 lk) GT kvaliteet kahtlane — erineva
-    tekstiga duplikaadid välja, ülejäänud sarja lehed sees; (b) leheküljenumbrid lähevad `<m>`-i (hall vs
-    punane kontrollpiltidel) — eraldi märgend oleks TEI `<fw type="pageNum">`, VUTT-is ADR-i otsus;
+    tekstiga duplikaadid välja, ülejäänud sarja lehed sees; (b) leheküljenumbrid lähevad `<m>`-i — **LAHENDATUD 24.11 (kasutaja otsus A):** v7-s on lehenumber
+    `<fw>…</fw>` esimese reana (VUTT ADR 0070). `build_kurrent_v7.fw_kuju` teisendab kõigis allikates lehe alguse
+    numbrirea (tavarida/`<m>`; N+1 ja N+2 hiljem = nummerdus, jääb; spreadi parema lehe N+1 samuti `<fw>`),
+    ra_et geomeetriast; `KURRENT_INSTRUCTION_V7` p 8; train/eval_kurrent V7; eval CER `<fw>` maha.
+    **Tootmisse viies** teenus + reocr_vutt.py samal ajal V7-le;
     (c) vasaku lehe veeris on lähte-XML-is osaliselt transkribeerimata (bergskoll 12729, trolldom 14172,
     14725, 14776) — pildipõhine kontroll; (d) interlineaari teadaolevad vead (eelmise rea ületäie sõna,
     päiseread); (e) ladina materjali juurde (kasutaja 14.10) — 22.11: praegu ainult statuudid (jbc88t, §3.4i).

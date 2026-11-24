@@ -126,3 +126,16 @@ _P7_V5 = ("7. Insertions written above or below the line, or in the margin with 
           "   No other XML tags, markdown, or formatting — plain text otherwise.")
 assert KURRENT_INSTRUCTION.count(_P7_VANA) == 1
 KURRENT_INSTRUCTION_V5 = KURRENT_INSTRUCTION.replace(_P7_VANA, _P7_V5)
+
+
+# v7 juhis (andmestik v7, 24.11.2026): lehenumber `<fw>…</fw>` (VUTT ADR 0070, kasutaja otsus 24.11) —
+# v6-s läks lehenumber `<m>`-i, VUTT-allikates tavareaks; build_kurrent_v7.fw_kuju ühtlustab. Erineb v5-st
+# ainult lisapunkti 8 poolest (sõnastus nagu trükijuhise p 13 lehenumbri osa). Tootmisse koos v7 mudeliga:
+# teenus (kataloogi-jalgimine-ja-ocr.py) ja reocr_vutt.py lülitada samal ajal V7-le; VUTT redaktor toetab <fw>-i.
+_P7_LOPP = "   No other XML tags, markdown, or formatting — plain text otherwise."
+_P8_V7 = ("8. Page or folio number at the top of the page: put it as the first line as <fw>265</fw>,\n"
+          "   letter by letter, not as a marginal note. If the image shows two pages, the right page's\n"
+          "   number is <fw> as the first line of the right page.\n"
+          "   No other XML tags, markdown, or formatting — plain text otherwise.")
+assert KURRENT_INSTRUCTION_V5.count(_P7_LOPP) == 1
+KURRENT_INSTRUCTION_V7 = KURRENT_INSTRUCTION_V5.replace(_P7_LOPP, _P8_V7)
