@@ -6,10 +6,12 @@ nägemata — otsiti tollase fookuse järgi (kurrent, saksa, rootsi), HF veebiot
 populaarsuse järgi. Register annab pideva ülevaate: mis on läbi vaadatud, mis kasutusel, mis tagasi lükatud
 (põhjusega) ja mis on uut.
 
-Allikad: HF Hub API (otsingusõnad + organisatsioonid + image-to-text keelefiltrid) ja HTR-Unitedi kataloog.
+Allikad: HF Hub API (otsingusõnad + organisatsioonid + image-to-text keelefiltrid), HTR-Unitedi kataloog ja
+HTR/OCR-mudelite kaartide viited treeningandmetele (HF-andmestikud + Zenodo/GitHub/Transkribus lingid, platvorm „viide").
 Ühendamine: olemasoleva kirje `olek`/`põhjus`/`esmanähtud` jäävad; uus kirje → olek „uus" (skoor ≥ LAVI)
 või „ebaoluline". Tase (leht/rida/?) andmestiku kaardi ja nime järgi; reapõhine → „ebaoluline" (kasutaja 24.11:
-treenime terveid lehti, read ei sobi). Olekud: kasutusel, tagasi, ootel, vaadatud (käsitsi, otsus kirjata), uus, ebaoluline.
+treenime terveid lehti, read ei sobi). Olekud: kasutusel, tagasi, ootel, meeles (sobib, aga praegu mitte — nt taani keel), vaadatud (käsitsi, otsus
+kirjata), uus, ebaoluline.
 Käsitsi muudetakse registris AINULT veerge `olek` ja `põhjus` (TSV); skript ülejäänut uuendab.
 
   python3 scripts/allikad_otsing.py              # uuenda docs/allikad-register.tsv, prindi uued
@@ -78,6 +80,8 @@ def hf_get(path, **params):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return json.load(r)
         except Exception as e:  # noqa: BLE001 — võrguviga: proovi uuesti, siis jäta vahele
+            if getattr(e, "code", 0) and 400 <= e.code < 500:   # privaatne/puudub — kordus ei aita
+                print(f"  HF {e.code} {path}", file=sys.stderr); return []
             if k == 3:
                 print(f"  HF viga {url}: {e}", file=sys.stderr); return []
             time.sleep(3 * (k + 1))
@@ -158,6 +162,93 @@ def skoor(k):
     return s
 
 
+MUDEL_OTSING = ["htr", "trocr", "handwrit", "kurrent", "fraktur", "transkribus", "manuscript", "pylaia", "kraken",
+                "historical ocr", "historic", "palaeo", "paleo", "medieval", "gothic", "archiv"]
+VIIDE_HF = re.compile(r"huggingface\.co/datasets/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
+VIIDE_MUU = re.compile(r"https?://(?:doi\.org/10\.5281/zenodo\.\d+|zenodo\.org/records?/\d+|github\.com/[A-Za-z0-9_.-]+/"
+                       r"[A-Za-z0-9_.-]+|readcoop\.eu/[^\s)\]]+|transkribus\.eu/[^\s)\]]+)")
+
+
+def _mudeli_kaart(mid):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"https://huggingface.co/{mid}/raw/main/README.md",
+                                                           headers=UA), timeout=30) as r:
+            return mid, r.read().decode("utf-8", "replace")[:30000]
+    except Exception:  # noqa: BLE001
+        return mid, ""
+
+
+HUVI_VIIDE = re.compile(r"kurrent|german|deutsch|swed|svensk|riksark|latin|histor|archiv|transkribus|medieval|"
+                        r"fraktur|gothic|finn|kansallis|estoni|nordic|bullinger|unibe|zurich|bern|fondue|"
+                        r"early.?modern|xix|xviii|xvii|xvi|mss|charter|chronic", re.I)
+
+
+KOOD = re.compile(r"github\.com/(huggingface|unslothai|open-mmlab|PaddlePaddle|tesseract-ocr|mittagessen|microsoft|"
+                  r"cg123|roboflow|opendatalab|bebechien|ganji15|Kansallisarkisto-AI|thodel|Jason9339|AI-Riksarkivet|"
+                  r"DeguShi|AIStream-Peelout|Belval|AndSonder|CrispStrobe|Borg93|0xk0ry|DAIR-Group|Aimaghsoodi|"
+                  r"WHaverals|project-AIDA|DialecticalHTR)\b", re.I)
+
+
+def zenodo_info(num):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"https://zenodo.org/api/records/{num}", headers=UA),
+                                    timeout=30) as r:
+            m = json.load(r).get("metadata", {})
+        return (m.get("title", ""), (m.get("resource_type") or {}).get("type", ""),
+                (m.get("license") or {}).get("id", ""), ",".join(m.get("language", []) if isinstance(m.get("language"), list) else [m.get("language") or ""]))
+    except Exception:  # noqa: BLE001
+        return ("", "", "", "")
+
+
+def kanoon(u):
+    """Ühine võti üle platvormide: Zenodo number / GitHubi omanik/repo (HTR-United kasutab DOI-d)."""
+    m = re.search(r"zenodo[./](?:org/records?/)?(\d+)", u)
+    if m:
+        return "zenodo:" + m.group(1)
+    m = re.search(r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_-]+)", u)
+    return "github:" + m.group(1).lower().removesuffix(".git") if m else u
+
+
+def mudelite_viited():
+    """Punkt C (24.11): HTR/OCR-mudelite kaardid viitavad treeningandmetele (RA mudelikaart oleks viinud RA
+    andmestikuni). Ainult pildist-tekstiks mudelid (pipeline image-to-text / image-text-to-text või märgend
+    ocr/htr/handwrit) — muidu tõid „historic"/„archiv" tuhandeid keelemudeleid (esimene jooks > 25 min).
+    → {andmestik: {"mudelid": set, "hf": bool}}; HF-andmestik = id, muu = URL."""
+    from concurrent.futures import ThreadPoolExecutor
+    mudelid = {}
+    for q in MUDEL_OTSING:
+        for m in hf_get("models", search=q, limit=1000):
+            mudelid.setdefault(m["id"], m)
+    for o in ORGS:
+        for m in hf_get("models", author=o, limit=1000):
+            mudelid.setdefault(m["id"], m)
+    def htr(m):
+        t = " ".join(m.get("tags") or []).lower()
+        return (m.get("pipeline_tag") in ("image-to-text", "image-text-to-text")
+                or re.search(r"\bocr\b|htr|handwrit|trocr|kraken|pylaia|transkribus", t + " " + m["id"].lower()))
+    valik = [mid for mid, m in mudelid.items() if htr(m)]
+    print(f"mudeleid {len(mudelid)}, neist pildist-tekstiks {len(valik)} — loen kaarte …", file=sys.stderr)
+    viited = {}
+    with ThreadPoolExecutor(16) as ex:
+        for n, (mid, t) in enumerate(ex.map(_mudeli_kaart, valik), 1):
+            if n % 200 == 0:
+                print(f"  kaarte {n}/{len(valik)}", file=sys.stderr)
+            if not t:
+                continue
+            esi = re.match(r"^---(.*?)---", t, re.S)          # kaardi päis: datasets: [- a/b, …]
+            hf = set(VIIDE_HF.findall(t))
+            if esi:
+                blok = re.search(r"^datasets:\s*\n((?:\s*-\s*\S+\s*\n)+)", esi.group(1), re.M)
+                if blok:
+                    hf |= {x.strip().strip("'\"") for x in re.findall(r"-\s*(\S+)", blok.group(1)) if "/" in x}
+            for d in hf:
+                viited.setdefault(d, {"mudelid": set(), "hf": True})["mudelid"].add(mid)
+            for u in set(VIIDE_MUU.findall(t)):
+                viited.setdefault(u.rstrip(".,"), {"mudelid": set(), "hf": False})["mudelid"].add(mid)
+    print(f"viidatud andmestikke {len(viited)}", file=sys.stderr)
+    return viited
+
+
 def main():
     kuiv = "--kuiv" in sys.argv
     leitud = {}
@@ -170,9 +261,50 @@ def main():
     for kl in KEELED_HF:
         for d in hf_get("datasets", filter=["task_categories:image-to-text", f"language:{kl}"], limit=1000):
             leitud.setdefault(d["id"], d)
+    viited = {} if "--ilma-mudeliteta" in sys.argv else mudelite_viited()
+    for d, v in viited.items():
+        if v["hf"] and d not in leitud:
+            info = hf_get(f"datasets/{d}")
+            if isinstance(info, dict) and info.get("id"):
+                leitud[info["id"]] = info
     kirjed = [hf_kirje(d) for d in leitud.values()]
+    for k in kirjed:
+        mm = viited.get(k["nimi"], {}).get("mudelid")
+        if mm:
+            k["_viide"] = "viidatud mudelist: " + ", ".join(sorted(mm)[:3])
+            k["_tekst"] += " handwrit"                    # HTR-mudeli treeningandmed → asjakohasuse märk
+    teada = {kanoon(i.split(":", 1)[1]) for i in list(KASUTUSEL) + list(TAGASI)}
+    lisa = {}
+    for u, v in viited.items():
+        if v["hf"]:
+            continue
+        kk = kanoon(u)
+        mm = sorted(v["mudelid"])
+        if kk in lisa:
+            lisa[kk]["_mm"] |= set(mm); continue
+        if kk in teada:
+            continue                                     # juba registris kasutusel/tagasi (teise ID-ga)
+        huvi = bool(HUVI_VIIDE.search(u + " " + " ".join(mm))) and not KOOD.search(u)
+        nimi, lits, keel = u, "", ""
+        if huvi and kk.startswith("zenodo:"):
+            t, tyyp, lits, keel = zenodo_info(kk.split(":")[1])
+            if tyyp and tyyp not in ("dataset", "other"):
+                huvi = False                             # tarkvara/artikkel/mudel, mitte andmestik
+            nimi = f"{t[:90]} [{tyyp}] {u}" if t else u
+        lisa[kk] = {"id": "url:" + kk, "platvorm": "viide", "nimi": nimi, "url": u, "keeled": keel, "ajastu": "",
+                    "kiri": "", "litsents": lits, "maht": "", "loodud": "", "muudetud": "",
+                    # skoor: huvi korral LAVI (→ „uus"), muidu alla läve
+                    "_tekst": "handwrit htr historic" if huvi else "", "_keeled": {"de"} if huvi else set(),
+                    "_pilt": True, "_mm": set(mm)}
+    for k in lisa.values():
+        k["_viide"] = "viidatud mudelist: " + ", ".join(sorted(k.pop("_mm"))[:3])
+    kirjed += list(lisa.values())
     try:
-        kirjed += htru_kirjed()
+        hk = htru_kirjed()
+        kirjed += hk
+        htru_votmed = {kanoon(k["url"]) for k in hk}
+        # mudelikaardi viide, mis on HTR-Unitedis olemas → ei dubleeri (sama Zenodo/GitHub)
+        kirjed = [k for k in kirjed if not (k["platvorm"] == "viide" and k["id"][4:] in htru_votmed)]
     except Exception as e:  # noqa: BLE001
         print(f"HTR-United viga: {e}", file=sys.stderr)
     print(f"HF {len(leitud)}, HTR-United {sum(k['platvorm'] == 'htr-united' for k in kirjed)}", file=sys.stderr)
@@ -197,7 +329,7 @@ def main():
         elif esimene and k["platvorm"] == "htr-united":
             k.update(olek="vaadatud", põhjus="kasutaja käsitsi (enne 24.11), otsus kirjata", esmanähtud=tana)
         else:
-            olek, pohjus = ("uus", "") if k["skoor"] >= LAVI else ("ebaoluline", "")
+            olek, pohjus = ("uus", k.get("_viide", "")) if k["skoor"] >= LAVI else ("ebaoluline", k.get("_viide", ""))
             if olek == "uus" and k["platvorm"] == "huggingface":
                 k["tase"] = tase(k["nimi"], kaart(k["nimi"]))
                 if k["tase"] == "rida":
@@ -209,7 +341,7 @@ def main():
     # registris olnud, aga seekord leidmata (kustutatud / otsing ei leia) — jääb alles
     nahtud = {k["id"] for k in kirjed}
     kirjed += [dict(v) for i, v in vana.items() if i not in nahtud]
-    jrk = {"uus": 0, "ootel": 1, "kasutusel": 2, "tagasi": 3, "vaadatud": 4, "ebaoluline": 5}
+    jrk = {"uus": 0, "ootel": 1, "meeles": 2, "kasutusel": 3, "tagasi": 4, "vaadatud": 5, "ebaoluline": 6}
     kirjed.sort(key=lambda k: (jrk.get(k["olek"], 9), -int(k["skoor"] or 0), k["id"]))
     if not kuiv:
         with open(REG, "w", encoding="utf-8", newline="") as f:
