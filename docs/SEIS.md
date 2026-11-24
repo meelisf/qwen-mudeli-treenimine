@@ -701,6 +701,16 @@ töö limiit 48 h → vahepunktid/--resume; v7 kaokõvera järgi kaaluda 1–1,5
 
 0. **v7 tulemus** (töö 3914228, ~25.11 hommik): GGUF, eval v7 holdoutil segmentide kaupa (rootsi, saksa kurrent,
    ladina, eesti) vs lähtetase `kurrent-20261013-Q8_0-v7holdout`; eesti CER; kaokõver → epohhide otsus.
+   **v7 vigade liigitus → v8 suund (24.11, pärast Gemini mudelisoovituste ülevaatust):** hinda v7 vigu ka LIIGI
+   järgi, mitte ainult CER-i: (a) **visuaalsed** (tähekujud, raske käsi, pleekinud tint) → rohkem/mitmekesisemat
+   materjali (v8) või suurem visuaalne enkooder; (b) **keelelised** (hallutsineerimine, normaliseerimine, eesti sõnavara,
+   kordused) → katse **külmutatud keelemudeliga** (treenitakse ainult visuaalset enkooderit + projektorit, nagu
+   b-straub LightOnOCR-3-1B Historic German — kaitseb alusmudeli keeleteadmisi; odav katsetada meie retseptiga) või
+   pilootkatse teise alusmudeliga. Meil JUBA tehtud: `finetune_vision_layers=True`, `enable_thinking=False`, lehepõhine.
+   Alusmudeli vahetus ainult pilootprotokolliga (2–3k lk, sama holdout, ~2 h/katse). Piirangud: teenindus ühel 32 GB
+   5090-l koos trükimudeliga (27B Q4 + 9B napilt, 2 × 27B ei mahu), 27B lugemine ~3× aeglasem, treening ~3× kallim
+   (35k lk ~200 €/jooks); Inklingi test (#858): alusmudeli eelteadmised trükil ei kandunud kurrendile. Gemini nimetatud
+   2026 II poole mudelid (Qwen3.8-27B, Gemma 4 12B, LightOnOCR-3 4B jt) kontrolli HF-ist enne plaanimist — kontrollimata.
 1. **Stiil lukku** (`docs/gt-stiil.md`): täitekriips `—`, u-kaar `ū`→`u`, toimetaja märkused välja, `<fw>`, `ſ`→`s`,
    makron. **Üks ühine teisendusmoodul** kõigile ehitajatele (praegu `kurrendi_kuju` igas ehitajas eraldi → triiv).
 2. **Ehitajad ühe malli järgi** (metadata.csv, holdout.txt terved dokumendid, images/, kontroll.tsv):
