@@ -682,6 +682,11 @@ ring). Rocket: `train_v7.sbatch` (v5 retsept muutmata, `--data-dir=data/kurrent_
 ükski oluline segment ei tohi halveneda (kasutaja 24.11). ra_et lähtetase (kontrolli CER, märgenditeta): 12,0 %,
 holdout 12,9 %.
 
+**Järgmine ring (v8) — lisada (24.11):** (1) üldine allikas `vutt_kasikiri` = KÕIK VUTT-i Valmis käsikirjalehed
+(`build_vutt_dataset.py --type hand` + kurrendi_kuju), v.a teosed, millel on oma allikas (klinger/kantiana/vasar) —
+praegu jäid nt EMIL-i sedelkataloogi 57 Valmis lehte välja, sest kurrendi poolel automaatset teed polnud (trükil on);
+(2) trükilehed §3.4l; (3) üliõpilase kontrollitud ra_et holdout VUTT-ist (kogu rahvusarhiiv-gt, VUTT PR #872).
+
 ### 3.4l v7: trükilehed käsikirjamudeli treeningusse (otsus 22.11.2026, ehitamata)
 
 **Mõte (kasutaja):** kaks mudelit jäävad (trükk 8080, käsikiri 8081), aga käsikirjamudel õpib ka varauusaegset
