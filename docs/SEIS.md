@@ -673,6 +673,15 @@ jogever 232 lk); vallakohtute segu-GT alles pärast v7 treeningut (punkt A6). Sa
 **Ära unusta:** `kontrolli_topelt.py` 0/0 peab olema KÕIGI allikatega koos; VUTT-is „Valmis" märgitud
 ülevaatuslehtede (Klinger 42, Kantiana 123, jbc88t 3) jaoks ehita vastav allikas enne v7-t uuesti (§3.4i p 7).
 
+**24.11 EHITATUD + TREENING KÄIB:** `data/kurrent_v7` = v6 + kantiana/klinger/vasar (22.11 seis) + jogever_ilias +
+`ra_et` (`data/ra_et_v7`, 1 460 kärbet, §6 p 17 / ehitaja `scripts/ra_et_gt.py`, ahel `scripts/ra_et_jarel2.sh`):
+**19 987 lehte, holdout 270**, topelt 0/0, lehenumber `<fw>` (§14b). Trükilehed (§3.4l) EI ole sees (kasutaja: järgmine
+ring). Rocket: `train_v7.sbatch` (v5 retsept muutmata, `--data-dir=data/kurrent_v7`, runs/v7), test 3914161 OK
+(tipp 28,5 GB, >8192 välja 14), **täistreening töö 3914228**. Lähtetase: tootmismudel 8081 v7 holdoutil →
+`kurrent-20261013-Q8_0-v7holdout` (`--prompt kurrent_v5`). Hinnata segmentide kaupa (rootsi, saksa, ladina, eesti):
+ükski oluline segment ei tohi halveneda (kasutaja 24.11). ra_et lähtetase (kontrolli CER, märgenditeta): 12,0 %,
+holdout 12,9 %.
+
 ### 3.4l v7: trükilehed käsikirjamudeli treeningusse (otsus 22.11.2026, ehitamata)
 
 **Mõte (kasutaja):** kaks mudelit jäävad (trükk 8080, käsikiri 8081), aga käsikirjamudel õpib ka varauusaegset
