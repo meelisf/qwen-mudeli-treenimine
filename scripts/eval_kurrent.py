@@ -280,6 +280,14 @@ def cer(ref: str, hyp: str) -> float:
 
 
 MARGENDID = re.compile(r"</?(?:m|add|fw)>")   # fw: v7 lehenumber (24.11)
+# Rea lõpu täitekriips (kirjutaja tõmbas rea lõppu kriipsu; eraldi märk, mitte poolitus): GT-s segamini
+# „- – — _ =" (v7: ra_et „-", v6 „–", Klinger „—"; kasutaja ühtlustas ra_et holdouti „—"-ks 24.11) → CER-is
+# samaväärsed, muidu karistaks hindamine kuju eest. Poolitust (kriips vahetult tähe järel) see ei puuduta.
+TAITEKRIIPS = re.compile(r"(^|\s)[_—–\-=~]+[ \t]*$", re.M)
+
+
+def taitekriips(text: str) -> str:
+    return TAITEKRIIPS.sub(lambda m: m.group(1) + "—", text)
 
 
 def tagideta(text: str) -> str:
@@ -462,8 +470,8 @@ for allikas, failinimi, hyp in rows:
     # Lühendusmärk tilde ≡ makron (VUTT ADR 0062): GT on alates v4-st makroniga,
     # vanemad mudelid kirjutavad tilde — muidu oleks CER-i erinevus kunstlik.
     # Pikk s ≡ s (06.10): GT on alates v4 pikk-s-ühtlustusest s-iga.
-    ref_raw = makroniks(gt[failinimi].strip())[0].replace("ſ", "s")
-    hyp_raw = makroniks(hyp)[0].replace("ſ", "s")
+    ref_raw = taitekriips(makroniks(gt[failinimi].strip())[0].replace("ſ", "s"))
+    hyp_raw = taitekriips(makroniks(hyp)[0].replace("ſ", "s"))
     # cer/wer märgenditeta (sisu jääb): v4 mudel <m>/<add>-i ei kirjuta ja tema
     # CER ei tohi selle pärast kasvada. Märgendid mõõdetakse eraldi loendina,
     # cer_raw = märgenditega tekst (v5 vs v5 võrdluseks).

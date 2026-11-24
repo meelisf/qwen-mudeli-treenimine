@@ -677,11 +677,13 @@ jogever 232 lk); vallakohtute segu-GT alles pärast v7 treeningut (punkt A6). Sa
 `ra_et` (`data/ra_et_v7`, 1 460 kärbet, §6 p 17 / ehitaja `scripts/ra_et_gt.py`, ahel `scripts/ra_et_jarel2.sh`):
 **19 987 lehte, holdout 270**, topelt 0/0, lehenumber `<fw>` (§14b). Trükilehed (§3.4l) EI ole sees (kasutaja: järgmine
 ring). Rocket: `train_v7.sbatch` (v5 retsept muutmata, `--data-dir=data/kurrent_v7`, runs/v7), test 3914161 OK
-(tipp 28,5 GB, >8192 välja 14), **täistreening töö 3914228**. Lähtetase: tootmismudel 8081 v7 holdoutil →
+(tipp 28,5 GB, >8192 välja 14), **täistreening töö 3914228**. Lähtetase (CER lehtede keskmine, märgenditeta, täitekriips samaväärne): KOKKU 8,4 %, ra_et 15,3 %, jogever 6,3 %,
+kantiana 4,1 %, klinger 5,3 %, vasar 2,9 % → tootmismudel 8081 v7 holdoutil →
 `kurrent-20261013-Q8_0-v7holdout` (`--prompt kurrent_v5`). Hinnata segmentide kaupa (rootsi, saksa, ladina, eesti):
 ükski oluline segment ei tohi halveneda (kasutaja 24.11). ra_et lähtetase (kontrolli CER, märgenditeta): 12,0 %,
 holdout 12,9 %.
 
+**GT tavad ja nende ühtlustamine: `docs/gt-stiil.md`** (elav stiilijuhend, 24.11 — uued leiud sinna).
 **Järgmine ring (v8) — lisada (24.11):** (1) üldine allikas `vutt_kasikiri` = KÕIK VUTT-i Valmis käsikirjalehed
 (`build_vutt_dataset.py --type hand` + kurrendi_kuju), v.a teosed, millel on oma allikas (klinger/kantiana/vasar) —
 praegu jäid nt EMIL-i sedelkataloogi 57 Valmis lehte välja, sest kurrendi poolel automaatset teed polnud (trükil on);

@@ -1,0 +1,35 @@
+# Kurrendi GT stiilijuhend (elav dokument, alates 24.11.2026)
+
+**Eesmärk (kasutaja 24.11):** võimalikult puhas treeningmaterjal, mis vastab meie vajadustele ja stiilile.
+Iga treeninguring toob välja uusi ebajärjekindlusi. Need kirjutatakse SIIA reeglina (mitte SEIS-i
+lõikudesse), et järgmise ringi ehitaja rakendaks need KÕIGILE allikatele korraga.
+
+Reegel kehtib siis, kui (1) ehitajad/teisendus teevad selle ja (2) `KURRENT_INSTRUCTION_*` ütleb sama.
+Hindamine (`eval_kurrent.py`) loeb samaväärseks ainult selle, mida treening-GT veel ühtselt ei kanna.
+
+## Kehtivad reeglid (v7)
+
+| Nähtus | Kuju | Kus tehakse | Alates |
+|---|---|---|---|
+| Poolitus rea lõpus | `¬` (sõna tähe järel `-`/`=`/`⸗` → `¬`) | ehitajad, `kurrendi_kuju`, `ra_et_gt` | v4 |
+| Pikk s | `s` (mitte `ſ`) | ehitajad; eval `ſ`→`s` | v4 (06.10) |
+| Lühendusmärk | makron U+0304 (mitte tilde) | `lyhend_makron.makroniks`; eval sama | v4 (ADR 0062) |
+| Veeris | `<m>…</m>` iga rida eraldi, peremehe sees esimese allpool / samal kõrgusel oleva rea ees; kõrvuti veerud plokkidena | v6 `build_kurrent_v6`, `ra_et_gt` | v5/v6 |
+| Lõigunumber veerisveerus (`§ 20`) | `<m>` oma lõigu ees | `ra_et_gt` (ainult ra_et) | v7 |
+| Interlineaarne lisandus | `<add>…</add>` lisamiskohas | v6 reegel, `ra_et_gt` | v5 (ADR 0067) |
+| Lehenumber | `<fw>N</fw>` esimese reana (spreadil parema lehe oma oma lehe alguses) | `build_kurrent_v7.fw_kuju`, ra_et geomeetriast | v7 (ADR 0070) |
+| Allkirjaristid | `+++` tavareana oma kohal (mitte `<m>`) | `ra_et_gt` | v7 |
+| Tabelid | välja (konventsioon ootel, VUTT #871) | `ra_et_gt` jt | v7 |
+| Masinkiri | välja | `ra_et_gt` | v7 |
+
+## Järgmine ring (v8) — ühtlustada
+
+1. **Rea lõpu täitekriips** (kirjutaja tõmbas rea lõppu kriipsu, eraldi märk sõna järel): v7 GT-s segamini —
+   ra_et `-` 462 / `_` 3 / `–` 2; v6 jt `–` 802 / `-` 274 / `—` 99 / `_` 50 / `=` 25; Klinger `—` 25; Kantiana `-` 24.
+   **Otsus (kasutaja 24.11): `—`** (kasutaja ühtlustas ra_et holdouti VUTT-is `—`-ks). Teisendus kõigis allikates
+   ehitusel + juhisesse lause. Kuni seda pole: `eval_kurrent.taitekriips` loeb `- – — _ = ~` rea lõpus samaväärseks.
+2. **Kõik VUTT-i Valmis käsikirjalehed** üldise allikana `vutt_kasikiri` (vt SEIS §3.4k „Järgmine ring").
+3. **ra_et holdout VUTT-ist** (kogu `rahvusarhiiv-gt`, töökollektsioon `ws_66glk8`; üliõpilane parandab, Valmis
+   → GT; vastavus `data/ra_et_v7/vutt_olek.json`). Üliõpilase/kasutaja leitud tavad → siia tabelisse.
+4. ra_et GT sõnavead (`data/ra_et_v7/sonavead.tsv`, ~0,07 % sõnadest): jäävad sisse (kasutaja 24.11), aga kui
+   VUTT-i kontroll näitab süstemaatilist viga („jelle" → „selle"), parandada ehitusel nimekirjaga.
