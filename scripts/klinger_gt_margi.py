@@ -103,7 +103,7 @@ for leht,v in sorted(V.items()):
         else:
             c=f"Erinev sõna: GT „{k['gt']}“ = Rieger, mudel luges „{k['ocr']}“ (sageli mudeli viga). Kontrolli pildilt."
         ann.append({"id":k["id"],"comment":c,"author":"Klingeri GT kontroll","created_at":"2026-11-25T12:00:00Z"})
-    tulemus[leht]={"tekst_ann":t,"ann":ann,"kohad":[k for _,_,k in puhas],"jpg":v["jpg"],"fail":v["fail"],"kiri":nr}
+    tulemus[leht]={"tekst":v["tekst"],"tekst_ann":t,"ann":ann,"kohad":[k for _,_,k in puhas],"jpg":v["jpg"],"fail":v["fail"],"kiri":nr}
 json.dump(tulemus,open("data/klinger_gt_kontroll/klinger_margitud.json","w"),ensure_ascii=False,indent=1)
 print(collections.Counter(k["liik"] for x in tulemus.values() for k in x["kohad"]))
 print(stat, "märgitud lehti",len(tulemus),"kohti",sum(len(x["kohad"]) for x in tulemus.values()))
