@@ -28,7 +28,7 @@ Hindamine (`eval_kurrent.py`) loeb samaväärseks ainult selle, mida treening-GT
    ra_et `-` 462 / `_` 3 / `–` 2; v6 jt `–` 802 / `-` 274 / `—` 99 / `_` 50 / `=` 25; Klinger `—` 25; Kantiana `-` 24.
    **Otsus (kasutaja 24.11): `—`** (kasutaja ühtlustas ra_et holdouti VUTT-is `—`-ks). Teisendus kõigis allikates
    ehitusel + juhisesse lause. Kuni seda pole: `eval_kurrent.taitekriips` loeb `- – — _ = ~` rea lõpus samaväärseks.
-2. **Kõik VUTT-i Valmis käsikirjalehed** üldise allikana `vutt_kasikiri` (vt SEIS §3.4k „Järgmine ring").
+2. **Kõik VUTT-i Valmis käsikirjalehed** üldise allikana `vutt_kasikiri` (vt SEIS §3.4m p 5a).
 3. **ra_et holdout VUTT-ist** (kogu `rahvusarhiiv-gt`, töökollektsioon `ws_66glk8`; üliõpilane parandab, Valmis
    → GT; vastavus `data/ra_et_v7/vutt_olek.json`). Üliõpilase/kasutaja leitud tavad → siia tabelisse.
 4. **u-kaar** (kurrendi u kohal olev kaar, eristab u-d n-ist): meie GT-s ei märgita (v7-s `ū` ~36×, need on lühendid).

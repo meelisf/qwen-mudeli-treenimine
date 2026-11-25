@@ -8,7 +8,12 @@ Tööjaotus: **`SPIKKER.md` = kuidas asju käivitada.** **See fail = mida me
 teame ja mis seisus oleme.** Lõpetatud uurimused: `docs/arhiiv/` — neid ei
 uuendata ja osa järeldusi seal EI KEHTI.
 
-Viimati uuendatud: **22.11.2026** (§3.4i–k, §6 p 15–17)
+Viimati uuendatud: **24.11.2026** (korrastus: §3.4i–m, §3.5, §5, §6; Herrnhuti test §3.4m p 0)
+
+**Praegu (24.11):** tootmises käsikiri v5 `kurrent-20261013` (§1). **v7 treening käib** Rocketis (töö 3914228,
+lõpp ~25.11 lõuna; andmestik §3.4k). Järgmine: v7 hindamine ja **v8 tööjärjekord §3.4m**. Abidokumendid:
+`docs/allikad-register.tsv` (kõik vaadatud välisallikad + olek, v8 kandidaadid ⭐), `docs/gt-stiil.md` (GT tavad —
+mis on lukus, mis v8-s ühtlustada). Neid SIIN ei korrata, ainult viidatakse.
 
 ---
 
@@ -239,9 +244,12 @@ kombinatsioon 8 127. **Kärbet ei ole, `max_seq_length` ei vaja tõstmist.**
 
 ---
 
-## 3. Kurrendi mudel `kurrent-20260829`
+## 3. Kurrendi (käsikirja) mudel — versioonid ajajärjestuses
 
-Treening 29.08 14:15 → 31.08 02:35 (**36,3 h**, 4244 sammu, 2 epohhi,
+§3.1–3.4 = esimene oma mudel `kurrent-20260829`; §3.4b–g = v2, v4, v5 (v5 tootmises); §3.4h–k = v6, v7;
+§3.4l–m = v8 plaan. Ajaloolised jaotised on alles põhjenduste pärast — **kehtiv seis on päises ja §3.4k/m-s**.
+
+**`kurrent-20260829`:** treening 29.08 14:15 → 31.08 02:35 (**36,3 h**, 4244 sammu, 2 epohhi,
 16 971 näidet, baas `unsloth/Qwen3.5-9B`, r=64, loss 0,132).
 Täisnumbrid: `docs/kurrent-20260829-tulemused.md`.
 
@@ -323,7 +331,7 @@ Vana diagnoos on siin endiselt elus ja nüüd kinnitust saanud: **herrnhutlaste
 lühendisüsteem ja eesti kohanimed saksa kujul** on mudelile võõrad. Vt
 `docs/arhiiv/kurrent-strateegia.md` ja mälu `kurrent-korpuse-keeleline-auk`.
 
-### 3.4b Andmestik v2 (02.10.2026) — järgmise treeningu sisend
+### 3.4b Andmestik v2 (02.10.2026)
 
 `data/kurrent/` on ümber ehitatud (`scripts/build_kurrent_v2.py`), **18 908 rida**:
 vana 17 044-st jäi 10 044 (Zürich 8 000 → 1 000), lisandus 7 571 dedup'itud
@@ -551,7 +559,7 @@ Tootmisse 14.10: `llama-server-hand` → `kurrent-20261013` (unit, kasutaja sudo
 `KURRENT_INSTRUCTION_V5` (b0ac210). VUTT: PR #599 (Gemini käsikirjajuhis p 7 = V5 p 7 + tekstinäide),
 PR #600 (naaberlehe tekst servas ei ole veeris). Tagasitee §1.
 
-### 3.4h Andmestik v6 (14.10.2026) — EHITATUD, treening ootab
+### 3.4h Andmestik v6 (14.10.2026) — ei treenitud eraldi, sai v7 aluseks (§3.4k)
 
 `data/kurrent_v6` (`scripts/build_kurrent_v6.py`, tuvastus `scripts/veeris_tuvastus.py`; LOSS 219c2c6,
 9a106bb, 6d8adaa): **18 238 lehte, holdout 132**, `<m>`-ridu 12 128 (v5m 2 825), `<add>` 2 176 (v5m 1 144).
@@ -564,7 +572,7 @@ välja võetud lehed) → v6 eval EI ole v5 numbritega võrreldav; baasiks jooks
 Kasutaja 14.10: treeninguga ootame, enne otsitakse veel materjali (eriti ladina). Arutelus: Gemini lagi
 v6 holdoutil mõõta; 27B käsikirjamudel (2 × 27B Q4 ei mahu 5090-sse, 27B Q4 + trükk 9B Q6 napilt).
 
-### 3.4i Järgmise kurrendi andmestiku (v7) uued allikad (22.11.2026) — EHITAMATA
+### 3.4i v7 uued allikad (22.11.2026) — v7-s sees (§3.4k)
 
 **Reegel (kasutaja 22.11): VUTT „Valmis" = treeningus.** Editsiooniga klapitud lehed (segu-GT: read,
 `¬`, foliatsioon meie mudelist; sõnad editsioonist) kirjutati VUTT-i ja edukalt klapitud lehed märgiti
@@ -587,8 +595,9 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
   Flashiga, VUTT PR #862). **Ainus ladina käsikirjamaterjal praegu** (kasutaja 22.11); lk 3 on vutt_horedad-is.
 - Segu-GT kaustad `aa_kant/gt`, `parrot/gt`, `morgenstern/gt` = vahetulemus, **v7-sse EI lähe** (topelt).
 - **Teisendus VUTT → kurrent** (`kurrendi_kuju` igas ehitajas): `clean_markup` (trükipoole funktsioon
-  teeb `¬` → `-`, seepärast `¬` kaitstud), rea lõpu `⸗`/`=` → `¬`, `<fw>`/`<catch>` märgend maha (sisu jääb;
-  v6-s neid ei ole). Kontrollitud 22.11: VUTT-ist ehitatud tekst = segu-GT tekst.
+  teeb `¬` → `-`, seepärast `¬` kaitstud), rea lõpu `⸗`/`=` → `¬`, `<catch>` märgend maha (sisu jääb).
+  ~~`<fw>` maha~~ — **24.11 muudetud: `<fw>` jääb lehenumbrina** (`gt-stiil.md`, §6 p 14b). Kontrollitud 22.11:
+  VUTT-ist ehitatud tekst = segu-GT tekst. v8: üks ühine teisendusmoodul (§3.4m p 1).
 - **Parandus 22.11 õhtul (kasutaja leidis t9zd42-052/058):** teise ringi vaste haaras naaberrea sõna (kordus),
   korpora.org kaotab „ß" (51 kohta GT-s; nüüd toorväljundist), ringide koosmõju (65fgpj-477, 707). Ehitajates
   `servad()`, ß-taastus (ainult AA), `lopp_kontroll` (rida toorrea vastu: CER > 0,45, kordab eelmist, AA sulg,
@@ -602,6 +611,7 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
 - **Topelt:** `scripts/kontrolli_topelt.py` (võti = VUTT teos + leht; ka identne tekst) peab andma 0/0.
   22.11 kooslus (v6 ilma klinger_vutt + kolm allikat): 0/0. Rocket: v5/v5m-s ainult vana `klinger_vutt` 92.
   **Ära kasuta üldist `build_vutt_dataset.py --type hand` teed** — tooks samad lehed teise nime all.
+  (v8 `vutt_kasikiri` kasutab seda AINULT omaallikaga teoste väljajätmisega + topelt 0/0, §3.4m p 5a.)
 - **xix_read topelt PARANDATUD 22.11:** READ dokumendid 091290 (`xix_read_1800_49`) ja 091222
   (`xix_read_1850_99`) sisaldavad 37 sama skanni (tekst 1889–90 → 1850_99 õige). v6-st eemaldatud
   (nimekiri `data/kurrent_v6/topelt_eemaldatud_20261122.txt`, varukoopia `metadata.csv.enne-xix-topelt-20261122`),
@@ -617,7 +627,7 @@ skriptiga „Valmis" (kommentaar igal lehel). Treeningu GT ehitatakse VUTT-ist; 
   5. Katkestatud tööriistakäsk võib olla siiski käivitunud (kahel korral 22.11) — kontrolli seisu enne jätkamist.
 - **Pildinimed:** `klinger_<teos>-NNN` (ka `klinger_szbnsm-NNN`), `kantiana_65fgpj-NNN`, `vasar_jbc88t-<tüvi>`.
 
-### 3.4j Struktuurikontroll v6-l (22.11.2026) — otsus v7 jaoks ootel
+### 3.4j Struktuurikontroll v6-l (22.11.2026) — otsused tehtud, v7-s rakendatud
 
 `scripts/struktuur_kontroll.py` (v6 GT vs v4 mudeli lugem gt_kontrollist, sõnajoondus üle lehe; tsükliga/kärbitud
 väljundid välja) → `data/kurrent_v6/struktuur/{kokkuvote.md, lehed.tsv, v7_valja_gt_puudu.txt}`. Kasutaja 22.11:
@@ -637,7 +647,22 @@ väljundid välja) → `data/kurrent_v6/struktuur/{kokkuvote.md, lehed.tsv, v7_v
 - **gt_lisa ei ole GT signaal**: v4 jättis lehe alguse/veerise vahele (blv3_1193882_0234: GT õige, mudel alustas r 21-st).
 - v6-s 626 lehte (hiljem lisatud) on mudeli lugemita — kontrollimata.
 
-### 3.4k v7 tegevusjuhend — Rahvusarhiivi vastuse järel (koostatud 22.11.2026)
+### 3.4k v7 (24.11.2026) — ehitatud, treening käib
+
+**Rahvusarhiiv vastas 23.11 (variant A):** GT on avalik CC0 — HF `Rahvusarhiiv/et_handwriting_complete` → allikas `ra_et`.
+Allolev 22.11 tegevusjuhend (A/B/C) on sellega **ajalugu**; tegelik ehitus:
+
+`data/kurrent_v7` = v6 + kantiana/klinger/vasar (22.11 seis) + jogever_ilias +
+`ra_et` (`data/ra_et_v7`, 1 460 kärbet, §6 p 17 / ehitaja `scripts/ra_et_gt.py`, ahel `scripts/ra_et_jarel2.sh`):
+**19 987 lehte, holdout 270**, topelt 0/0, lehenumber `<fw>` (§6 p 14b). Trükilehed (§3.4l) EI ole sees (kasutaja: järgmine
+ring). Rocket: `train_v7.sbatch` (v5 retsept muutmata, `--data-dir=data/kurrent_v7`, runs/v7), test 3914161 OK
+(tipp 28,5 GB, >8192 välja 14), **täistreening töö 3914228** (24.11 õhtul samm 1860/4926, loss ~0,22–0,31, lõpp ~25.11 11:00). Lähtetase (CER lehtede keskmine, märgenditeta, täitekriips samaväärne): KOKKU 8,4 %, ra_et 15,3 %, jogever 6,3 %,
+kantiana 4,1 %, klinger 5,3 %, vasar 2,9 % → tootmismudel 8081 v7 holdoutil →
+`kurrent-20261013-Q8_0-v7holdout` (`--prompt kurrent_v5`). Hinnata segmentide kaupa (rootsi, saksa, ladina, eesti):
+ükski oluline segment ei tohi halveneda (kasutaja 24.11). ra_et lähtetase (kontrolli CER, märgenditeta): 12,0 %,
+holdout 12,9 %.
+
+**22.11 tegevusjuhend — AJALUGU, ei kehti (ehitus läks variandiga A, ra_et HF-ist):**
 
 **Seis 22.11:** kõik allikad valmis, `scripts/build_kurrent_v7.py --kuiv` läbib vigadeta: **18 527 lehte, holdout 231**
 (v6 alles 17 720 + `kantiana_vutt` 388, `jogever_ilias` 232, `klinger_vutt` 155, `vasar_jbc88t` 32). Ootab ainult
@@ -671,26 +696,34 @@ jogever 232 lk); vallakohtute segu-GT alles pärast v7 treeningut (punkt A6). Sa
 **C. Vastust ei tule / keeldutakse:** ehita v7 kohe (`build_kurrent_v7.py` ilma `--lisa`), treeni; eesti = jogever.
 
 **Ära unusta:** `kontrolli_topelt.py` 0/0 peab olema KÕIGI allikatega koos; VUTT-is „Valmis" märgitud
-ülevaatuslehtede (Klinger 42, Kantiana 123, jbc88t 3) jaoks ehita vastav allikas enne v7-t uuesti (§3.4i p 7).
+ülevaatuslehtede (Klinger 42, Kantiana 123, jbc88t 3) jaoks ehita vastav allikas enne v7-t uuesti (§3.4i tabel).
 
-**24.11 EHITATUD + TREENING KÄIB:** `data/kurrent_v7` = v6 + kantiana/klinger/vasar (22.11 seis) + jogever_ilias +
-`ra_et` (`data/ra_et_v7`, 1 460 kärbet, §6 p 17 / ehitaja `scripts/ra_et_gt.py`, ahel `scripts/ra_et_jarel2.sh`):
-**19 987 lehte, holdout 270**, topelt 0/0, lehenumber `<fw>` (§14b). Trükilehed (§3.4l) EI ole sees (kasutaja: järgmine
-ring). Rocket: `train_v7.sbatch` (v5 retsept muutmata, `--data-dir=data/kurrent_v7`, runs/v7), test 3914161 OK
-(tipp 28,5 GB, >8192 välja 14), **täistreening töö 3914228**. Lähtetase (CER lehtede keskmine, märgenditeta, täitekriips samaväärne): KOKKU 8,4 %, ra_et 15,3 %, jogever 6,3 %,
-kantiana 4,1 %, klinger 5,3 %, vasar 2,9 % → tootmismudel 8081 v7 holdoutil →
-`kurrent-20261013-Q8_0-v7holdout` (`--prompt kurrent_v5`). Hinnata segmentide kaupa (rootsi, saksa, ladina, eesti):
-ükski oluline segment ei tohi halveneda (kasutaja 24.11). ra_et lähtetase (kontrolli CER, märgenditeta): 12,0 %,
-holdout 12,9 %.
+### 3.4l Trükilehed käsikirjamudeli treeningusse (otsus 22.11.2026; v7-st välja jäetud → v8, ehitamata)
 
-**Allikate register: `docs/allikad-register.tsv`** (24.11, `scripts/allikad_otsing.py` — HF API + HTR-United, olekud
-kasutusel/tagasi/ootel/vaadatud/uus/ebaoluline, reapõhine = ebaoluline). Korduv kontroll: sama käsk; „uus“ = läbi vaatamata.
-24.11 esmane sõelumine: ⭐ lassberg-letters-htr (saksa kirjad, lk), finnish-court-records-sub500 (rootsi, lk), DiEm_HTR (taani gooti).
-**GT tavad ja nende ühtlustamine: `docs/gt-stiil.md`** (elav stiilijuhend, 24.11 — uued leiud sinna).
-**Järgmine ring (v8) — lisada (24.11):** (1) üldine allikas `vutt_kasikiri` = KÕIK VUTT-i Valmis käsikirjalehed
-(`build_vutt_dataset.py --type hand` + kurrendi_kuju), v.a teosed, millel on oma allikas (klinger/kantiana/vasar) —
-praegu jäid nt EMIL-i sedelkataloogi 57 Valmis lehte välja, sest kurrendi poolel automaatset teed polnud (trükil on);
-(2) trükilehed §3.4l; (3) üliõpilase kontrollitud ra_et holdout VUTT-ist (kogu rahvusarhiiv-gt, VUTT PR #872).
+**Mõte (kasutaja):** kaks mudelit jäävad (trükk 8080, käsikiri 8081), aga käsikirjamudel õpib ka varauusaegset
+trükki → **segalehed** (trükitud vorm käsitsi täidetuna — vallakohtu protokoll; käsitsi märkustega trükis) loeb
+käsikirjamudel korralikult. Trükimudel jääb puutumata (oht selle ~0,4 % tulemusele = 0). Trükiandmeid on vähe
+(`data/vutt` 1 836 lk vs kurrent v7 ~20 000) → käsikirja ei sega; ülesanne lihtsam.
+
+**Valik ~1 000 lk `data/vutt`-ist (tasakaalustatud):** profiil 22.11: antiikva-enamus 1 665, fraktuur-enamus 169,
+kreeka tähtedega 436 (kreeka-enamus 5), `<m>`-iga 979. → **kõik fraktuurilehed (~169)** + **antiikva ~830**, valim
+kihitatult teose ja keele (ladina/saksa/rootsi) järgi (seed 3407), kreeka-enamusega lehed välja, `<m>`-iga lehti
+proportsionaalselt (veeris on mõlemal poolel sama `<m>`). **Trüki holdout (20 lk) EI tohi valikusse** — see on
+käsikirjamudeli trükieval.
+
+**Teisendus kurrendi kujule** (KOHUSTUSLIK — muidu kaks vastuolulist tava sama juhise all): `ſ` → `s`; rea lõpu `-`
+sõna järel → `¬` (trükis 20 048 korda; `⸗`/`=` samuti); `<f> <i> <b> <catch> <sig> <fw> <rh> <fn>` märgend maha,
+sisu jääb (**NB lehenumber:** kurrendi GT-s on v7-st `<fw>N</fw>` esimese reana — trüki `<fw>` (päis + number)
+ühtlusta `gt-stiil.md` reegliga, mitte ära võta pimesi); `<pb/>` maha; `<m>` jääb (kurrendi `<m>` = sama tähendus). Laienda `kurrendi_kuju` (vt `aa_kant/
+ehita_gt_vutt.py`) → `data/truk_kurrendiks/` (allikas `truk_vutt`, `metadata.csv` + `holdout.txt` + `images/`
+hardlink) → v8 ehitaja.
+
+**Mõõtmine (v8):** (1) kurrendi holdout allikate kaupa EI tohi halveneda (peamine tingimus); (2) käsikirjamudel
+trüki holdoutil (20 lk) — „loeb talutavalt", trükimudeli tasemele ei pea jõudma; (3) väike segalehtede test:
+vallakohtu vormilehed (`data/vallakohus/piloot/`) + paar käsitsi märkustega trükist VUTT-ist.
+**Marsruutimine:** VUTT valib mudeli teose `type` Q-koodi järgi → arhiivivormid (käsikiri) võidavad kohe; märkustega
+trükised (trükis) lähevad endiselt trükimudelile — lahendus = lehe/osa tasemel „trükis + käsikiri" märge
+(VUTT issue **#552**, arutatud, teostamata) või re-OCR käsitsi valitud mudeliga.
 
 ### 3.4m v8 tööjärjekord (kasutaja 24.11.2026; aega on — korda teha)
 
@@ -699,9 +732,26 @@ praegu jäid nt EMIL-i sedelkataloogi 57 Valmis lehte välja, sest kurrendi pool
 OK (9B + LoRA r=64; b-straub 1B treenis 21 000 lk), risk on tasakaal ja hind (~8 700 sammu ≈ 40 h ≈ 80 €, Rocketi
 töö limiit 48 h → vahepunktid/--resume; v7 kaokõvera järgi kaaluda 1–1,5 epohhi; alatreeningu korral r=128).
 
-0. **v7 tulemus** (töö 3914228, ~25.11 hommik): GGUF, eval v7 holdoutil segmentide kaupa (rootsi, saksa kurrent,
-   ladina, eesti) vs lähtetase `kurrent-20261013-Q8_0-v7holdout`; eesti CER; kaokõver → epohhide otsus.
-   **v7 vigade liigitus → v8 suund (24.11, pärast Gemini mudelisoovituste ülevaatust):** hinda v7 vigu ka LIIGI
+**Abidokumendid:** allikate valik ja olek → `docs/allikad-register.tsv` (⭐ = v8 kandidaat koos pistekontrolli
+tulemusega; uus allikas → sinna, mitte siia); GT tavad → `docs/gt-stiil.md` (lukus reeglid + v8-s ühtlustatavad).
+
+**Tava (kasutaja 24.11): iga uus allikas läbi meie mudeli ENNE ehitust, kehvad lehed välja.** Võrgust kogutud GT-s
+on alati vigu (osaline GT, vale rea järjekord, kirjavead, toimetaja lisandused). Mall: `gt_kontroll.py` (§6 p 11,
+§3.4d) + struktuurikontroll (§3.4j) + `ra_et_puudu`. Kõrge CER ≠ automaatselt GT viga (raske käsi) — otsus pildi järgi.
+
+0. **v7 tulemus** (töö 3914228, ~25.11 lõuna):
+   a) GGUF, eval v7 holdoutil segmentide kaupa (rootsi, saksa kurrent, ladina, eesti) vs lähtetase
+      `kurrent-20261013-Q8_0-v7holdout` (§3.4k); eesti CER; kaokõver → epohhide otsus.
+   b) **Herrnhuti test (24.11, kasutaja: holdouti KÕRVALE sihtmaterjal, mida kumbki mudel ei näinud):** `data/mkn_test`
+   (`scripts/mkn_test.py`, 20 lk, päris GT) → `eval_kurrent.py --data-dir=data/mkn_test` mõlema mudeliga, kumbki oma
+   juhisega. Dokumendid **GN_1771_4_GN_A_158 + GN_1806_4_GN_A_354 = v8 mkn holdout** — v8 ehitaja EI TOHI neid
+   treeningusse panna. Vaata ka, kas v7 (ra_et) „eestistab" saksa teksti.
+   **Lähtetase (tootmine 8081, `kurrent-20261013-Q8_0`, 24.11):** eval CER 3,9 % / WER 13,0 %, suhe 0,99;
+   tavad samastatud (`scripts/mkn_tavad.py`: ¬/-, ⸗/=, I/J, ‘/', jooksev päis „No: …" välja) **2,84 %**. GT-s on ka
+   vigu (lk 553: „Jich", „8 Brüder", rea järjekord) — mudel kohati õigem. Käivitus: v7 server →
+   `eval_kurrent.py --data-dir=data/mkn_test --endpoint … --prompt kurrent_v7 <nimi>`, siis
+   `mkn_tavad.py kurrent-20261013-Q8_0 <nimi>`. 20 lk → alla ~0,5 pp vahe on müra; vaata vealiike.
+   c) **v7 vigade liigitus → v8 suund (24.11, pärast Gemini mudelisoovituste ülevaatust):** hinda v7 vigu ka LIIGI
    järgi, mitte ainult CER-i: (a) **visuaalsed** (tähekujud, raske käsi, pleekinud tint) → rohkem/mitmekesisemat
    materjali (v8) või suurem visuaalne enkooder; (b) **keelelised** (hallutsineerimine, normaliseerimine, eesti sõnavara,
    kordused) → katse **külmutatud keelemudeliga** (treenitakse ainult visuaalset enkooderit + projektorit, nagu
@@ -724,40 +774,24 @@ töö limiit 48 h → vahepunktid/--resume; v7 kaokõvera järgi kaaluda 1–1,5
    kasutaja ülevaatust.
 4. **Tasakaal:** kvoot sarja kohta (nt ≤ ~1 500 lk; ka olemasolevad xix_read, dta_kosmos ~2 500), ajastu- ja
    keelejaotuse tabel enne ehitust; uutele allikatele oma holdout.
-5. **VUTT:** `vutt_kasikiri` (KÕIK Valmis käsikirjalehed, sh EMIL), trükilehed (§3.4l), ra_et holdout VUTT-ist
-   (kogu rahvusarhiiv-gt, üliõpilase kontroll).
+5. **VUTT:** (a) üldine allikas `vutt_kasikiri` = KÕIK VUTT-i Valmis käsikirjalehed (`build_vutt_dataset.py --type
+   hand` + ühine teisendus), v.a teosed, millel on oma allikas (klinger/kantiana/vasar) — v7-st jäi nt EMIL-i
+   sedelkataloogi 57 Valmis lehte välja, sest kurrendi poolel automaatset teed polnud; topelt 0/0 kohustuslik;
+   (b) trükilehed (§3.4l); (c) ra_et holdout VUTT-ist (kogu `rahvusarhiiv-gt`, töökollektsioon `ws_66glk8`,
+   üliõpilase kontroll, VUTT PR #872).
 6. **Prantsuse:** registrist 17.–18. saj prantsuse kirjad/käsikirjad (HTR-United, FoNDUE FR-MSS, CATMuS modern) —
    väike osa (~3–5 %).
 7. Kuiv ehitus → topelt 0/0 → lähtetase uuel holdoutil → treening.
-Allikad ja otsused: `docs/allikad-register.tsv` (ootel ⭐ = v8 kandidaadid koos pistekontrolli tulemustega).
 
-### 3.4l v7: trükilehed käsikirjamudeli treeningusse (otsus 22.11.2026, ehitamata)
-
-**Mõte (kasutaja):** kaks mudelit jäävad (trükk 8080, käsikiri 8081), aga käsikirjamudel õpib ka varauusaegset
-trükki → **segalehed** (trükitud vorm käsitsi täidetuna — vallakohtu protokoll; käsitsi märkustega trükis) loeb
-käsikirjamudel korralikult. Trükimudel jääb puutumata (oht selle ~0,4 % tulemusele = 0). Trükiandmeid on vähe
-(`data/vutt` 1 836 lk vs kurrent v7 ~18 500) → käsikirja ei sega; ülesanne lihtsam.
-
-**Valik ~1 000 lk `data/vutt`-ist (tasakaalustatud):** profiil 22.11: antiikva-enamus 1 665, fraktuur-enamus 169,
-kreeka tähtedega 436 (kreeka-enamus 5), `<m>`-iga 979. → **kõik fraktuurilehed (~169)** + **antiikva ~830**, valim
-kihitatult teose ja keele (ladina/saksa/rootsi) järgi (seed 3407), kreeka-enamusega lehed välja, `<m>`-iga lehti
-proportsionaalselt (veeris on mõlemal poolel sama `<m>`). **Trüki holdout (20 lk) EI tohi valikusse** — see on
-käsikirjamudeli trükieval.
-
-**Teisendus kurrendi kujule** (KOHUSTUSLIK — muidu kaks vastuolulist tava sama juhise all): `ſ` → `s`; rea lõpu `-`
-sõna järel → `¬` (trükis 20 048 korda; `⸗`/`=` samuti); `<f> <i> <b> <catch> <sig> <fw> <rh> <fn>` märgend maha,
-sisu jääb; `<pb/>` maha; `<m>` jääb (kurrendi `<m>` = sama tähendus). Laienda `kurrendi_kuju` (vt `aa_kant/
-ehita_gt_vutt.py`) → `data/truk_kurrendiks/` (allikas `truk_vutt`, `metadata.csv` + `holdout.txt` + `images/`
-hardlink) → `build_kurrent_v7.py --lisa data/truk_kurrendiks`.
-
-**Mõõtmine v7 juures:** (1) kurrendi holdout allikate kaupa EI tohi halveneda (peamine tingimus); (2) käsikirjamudel
-trüki holdoutil (20 lk) — „loeb talutavalt", trükimudeli tasemele ei pea jõudma; (3) väike segalehtede test:
-vallakohtu vormilehed (`data/vallakohus/piloot/`) + paar käsitsi märkustega trükist VUTT-ist.
-**Marsruutimine:** VUTT valib mudeli teose `type` Q-koodi järgi → arhiivivormid (käsikiri) võidavad kohe; märkustega
-trükised (trükis) lähevad endiselt trükimudelile — lahendus = lehe/osa tasemel „trükis + käsikiri" märge
-(VUTT issue **#552**, arutatud, teostamata) või re-OCR käsitsi valitud mudeliga.
+**Teadaolevad GT-vead v8 kandidaatides** (filtreerida ülaltoodud tava järgi, mitte usaldada):
+- **mkn Herrnhut** (`raw_xml/mkn-kurrent-gt`): GT-s on vigu, kuigi registri pistekontroll näitas CER 1–5 % — 24.11
+  20 lk testis lk GN_1771_4 553: „Jich" pro „dich", „8 Brüder" pro „o Bruder", „Jedem" pro „Indem", luuletuse
+  viimane rida vales kohas. Tavad erinevad (I/J, ⸗ sõna sees, ‘, jooksev päis „No: X. Der Gem. …" GT-s) → teisendus.
 
 ### 3.5 Retsept, kui vaja korrata
+
+**Praegu (v5, v7): Rocket H200**, `train_v7.sbatch` (= v5 retsept, `--data-dir=data/kurrent_v7`, §3.4g/k). Allolev
+on LOSSi käsk ja selle `--test` numbrid on andmestiku v2 omad (02.10) — v7 õiged: holdout 270, >8192 välja 14.
 
 `PYTHONUNBUFFERED=1 venv/bin/python scripts/train_kurrent.py --16bit` (alates 02.10; ilma PYTHONUNBUFFERED-ita jääb `| tee` logis loss puhvrisse; 29.08 jooks oli
 ilma lippudeta, 4-bit) — muud vaikeväärtused
@@ -829,11 +863,12 @@ GT-kontroll 368 uuel lehel tootmismudeliga (GPU vaba pärast Kurrendi GT-kontrol
 | `scripts/eval_print.py` | 20 GT-lehte: CER, `cer_plain`, `<m>` recall/F1 | `--keep-m-italics` peab vastama treeningule, muidu vale GT |
 | `scripts/menii_probe.py` | 13 Menii lehte, treeninguga sama ahel | **see on trükipoole sihtmõõt**, mitte holdout |
 | `scripts/reocr_vutt.py` | ~147 VUTT „Toores" lehte | GT-d EI OLE, ainult teine arvamus; nimekiri kasvab, ajalooline võrreldavus katki |
-| `scripts/eval_kurrent.py` | 73 Kurrendi holdout-lehte | mõõdab arhiivitavasid, **mitte VUTT-i kasulikkust** (§3.4) |
+| `scripts/eval_kurrent.py` | Kurrendi holdout (`--data-dir`; v7: 270 lk, segmendid sh VUTT-i allikad ja eesti) | mõõdab GT tavasid: tava erinevus = CER (`taitekriips`, ſ, makron samastatud) |
+| `scripts/mkn_test.py` + `mkn_tavad.py` | Herrnhuti 20 lk (`data/mkn_test`), treeningus nägemata sihtmaterjal | GT-s vigu (§3.4m); `mkn_tavad` samastab ka I/J, ¬/-, jooksva päise |
 
 **Mõlemad holdoutid on osaliselt pimedad.** Trükipoolel on ta küllastunud
 (`<m>` 170/185) — edasine paranemine on mõõdetav ainult Menii peal.
-Käsikirjapoolel ei sisalda ta VUTT-i žanre üldse.
+Käsikirjapoolel ei sisaldanud ta kuni v6-ni VUTT-i žanre; v7-s on Klinger, Kantiana, jbc88t ja eesti (ra_et, jogever).
 
 **Iga jooks jätab tingimused faili** `<väljundikaust>/run.json` — kiirusnumbrit
 ei tohi mälu järgi tsiteerida.
@@ -842,13 +877,13 @@ ei tohi mälu järgi tsiteerida.
 
 ## 6. Lahtised küsimused, järjekorras
 
-1. **Käsikirjamudeli katsetamine** — kasutaja testib paar päeva (alates 31.08).
-   Tagasitee §1-s.
+1. ~~**Käsikirjamudeli katsetamine**~~ — ammu tootmises (v5 alates 14.10, §1).
 2. **`<i>` võidab `<m>` üle** (§4) — trükipoole järgmine katse.
 3. **`<m>` märgendust juurde** — ainus päris allikas on VUTT-is märgendamine.
    Menii 58 „Toores" lehte on treeningust täiesti väljas. Inimtöö, mitte GPU.
 4. **Holdouti laiendamine VUTT-i materjaliga** (§3.4) — muidu ei mõõda me seda,
-   mida päriselt kasutame.
+   mida päriselt kasutame. **Osaliselt tehtud:** v7 holdoutis Klinger, Kantiana, jbc88t, eesti; Herrnhuti test
+   (§3.4m p 0b); v8: ra_et holdout VUTT-ist (§3.4m p 5c).
 5. **Loobituvastust on kaks koopiat ja need on lahku jooksnud.**
    `scripts/loop_detect.py`: `max_period=30, min_reps=3` (kalibreeritud 438
    Kurrendi väljundil, 0 valehäiret). Teenuse `LoopStopper`
@@ -929,7 +964,8 @@ ei tohi mälu järgi tsiteerida.
     14725, 14776) — pildipõhine kontroll; (d) interlineaari teadaolevad vead (eelmise rea ületäie sõna,
     päiseread); (e) ladina materjali juurde (kasutaja 14.10) — 22.11: praegu ainult statuudid (jbc88t, §3.4i).
 
-15. **Järgmine kurrendi andmestik (v7) — allikad valmis, ehitus ootab (22.11).** Kõik detailid §3.4i.
+15. ~~**v7 andmestik — ehitus ootab (22.11)**~~ — **EHITATUD 24.11, treening käib (§3.4k).** Allolev on 22.11 seis.
+    Kõik detailid §3.4i.
     v6 (17 812: xix_read topelt + 389 gt_puudu eemaldatud) − vana `klinger_vutt` 92 + `klinger_vutt` 155 + `kantiana_vutt` 388
     + `vasar_jbc88t` 32. Reegel: VUTT „Valmis" = treeningus; enne ehitust `kontrolli_topelt.py` 0/0.
     Rocket: `ssh -o BatchMode=yes hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee` (rate limit → üks sessioon).
@@ -945,7 +981,8 @@ ei tohi mälu järgi tsiteerida.
     vs liidetud GGUF: 5,1 vs 4,4 s/lk (+16 %), CER sama; Qwen 3.5 LoRA teisendus vajab upstream
     `convert_lora_to_gguf.py`. SenseNova-Loop-9B vaadatud, praegu ei ole kandidaat. Jälgida.
 
-17. **Eesti keel (22.11):** treeningmaterjalis praktiliselt puudub. Transkribuse „Estonian Court Records 19thC"
+17. **Eesti keel (22.11):** treeningmaterjalis praktiliselt puudub. **LAHENDATUD 23.11:** Rahvusarhiiv avaldas GT
+    CC0-na (HF `Rahvusarhiiv/et_handwriting_complete`) → `ra_et` v7-s (§3.4k); allolev on ajalugu. Transkribuse „Estonian Court Records 19thC"
     (Rahvusarhiiv, 176 lk, Uue-Põltsamaa vallakohus 1852–64, mudel 48361 CER 4,1 %) on „View only", taaskasutus keelatud.
     Piloot vallakohtute ühistranskribeerimisega (`data/vallakohus/piloot/LOEMIND.md`): meie mudel eesti keelel
     ~20–25 % CER, transkriptsioon ilma vormi/päise/kohtunike/allkirjadeta → segu-GT praegu ei kõlba. Tee: küsida
