@@ -662,6 +662,28 @@ kantiana 4,1 %, klinger 5,3 %, vasar 2,9 % → tootmismudel 8081 v7 holdoutil �
 ükski oluline segment ei tohi halveneda (kasutaja 24.11). ra_et lähtetase (kontrolli CER, märgenditeta): 12,0 %,
 holdout 12,9 %.
 
+**ra_et GT kvaliteet (kasutaja 25.11) — HOIATUS:** holdouti ülevaatus VUTT-is (kogu `rahvusarhiiv-gt`) ei ole
+paljutõotav: Rahvusarhiivi GT on üsna vigane, eriti **nimede ja muude tähtsate kohtade** juures palju eksitusi.
+Sama GT läks v7 treeningusse (1 460 kärbet, kontrollimata) — v7 on osaliselt õppinud vigasest eesti GT-st.
+Järgmises ringis: ra_et treeningosa vähemalt pistekontroll pildi järgi (nimed!) või kaal alla / välja, kuni
+kontrollitud osa on olemas. v7 eval 25.11: holdouti 39 ra_et lehe GT võeti VUTT-ist (6 Valmis, 33 Töös, 7 lehel
+parandusi; vana `data/kurrent_v7/metadata.csv.enne-vutt-ra-20261125`), lähtetase hinnati sama GT vastu uuesti.
+
+**v7 TULEMUS (25.11, `scripts/kurrent_v7_eval.sh`, `kurrent-20261124-Q8_0`, `--prompt kurrent_v7`) → TOOTMISES 25.11**
+(kasutaja otsus; teenus + `reocr_vutt.py` → `KURRENT_INSTRUCTION_V7`, unit'is `-m`/`--mmproj` 20261124; tagasi: 20261013 + V5).
+Herrnhut 20 lk: CER 3,93 → 2,97 % (tavad samastatud 2,84 → 2,24), ükski leht >1 pp halvem.
+v7 holdout 270: KOKKU 8,4 → 6,7 % (med 2,8). Eesti: ra_et 15,3 → 6,9, jogever 6,3 → 1,5. Rootsi: svea −6,7, krigshovrätt −2,0,
+trolldom −1,9, göta +0,3. Saksa: hanse −2,1/−1,9, kantiana −0,2, xix ±0,7, **klinger +0,9** (6/17 lk +3…8 pp, t9zd42).
+Ladina: bullinger 54 → 12; leibniz +13,3 = ÜKS kordusleht (leibniz_val_0006, ka lähtetasemel tsükkel), ülejäänud 9 lk 23,8 → 22,5.
+Baasjoon uue ra_et GT vastu: `eval/kurrent-20261013-Q8_0-v7holdout-gt1125` (ra_et 15,28 → 15,22).
+**Klingeri halvenemine:** v7 vead on usutavad valed sõnad („Hohn Europas“ → „Hohen Socrates“, „Tarnow“ → „Toman“) +
+kaasajastus (ietzt → jetzt, mögte → möchte); eestistamist ei näe. Põhjus (kasutaja hüpotees, kinnitatud szbnsm-005 pildil):
+`klinger_vutt` GT-s on Riegeri kujusid — „July“ ← pildil „Juny“, „Müssen“ ← „Müsten“, „und“ ← „u“, „friedlichen“ ← „freundlichen“,
+„vorgeschlagenen“ ← „vorgeschlagnen“, Riegeri lisandus „ich“ → mudel õpib oletama. Märgendaja `scripts/klinger_gt_margi.py`
+(GT ≠ treeningus nägemata lugem [szbnsm: v5, Morgenstern: VUTT „Originaal OCR“], GT kuju positsiooniliselt Riegeris, ümbrus klapib):
+120/138 treeninglehte, 1017 kohta (722 „lähedane kuju“, 295 „erinev sõna“) → `data/klinger_gt_kontroll/`, VUTT-i
+tekstisiseste annotatsioonidena (VUTT PR #873). v8: klinger_vutt alles pärast kontrolli.
+
 **22.11 tegevusjuhend — AJALUGU, ei kehti (ehitus läks variandiga A, ra_et HF-ist):**
 
 **Seis 22.11:** kõik allikad valmis, `scripts/build_kurrent_v7.py --kuiv` läbib vigadeta: **18 527 lehte, holdout 231**
@@ -779,6 +801,7 @@ on alati vigu (osaline GT, vale rea järjekord, kirjavead, toimetaja lisandused)
    sedelkataloogi 57 Valmis lehte välja, sest kurrendi poolel automaatset teed polnud; topelt 0/0 kohustuslik;
    (b) trükilehed (§3.4l); (c) ra_et holdout VUTT-ist (kogu `rahvusarhiiv-gt`, töökollektsioon `ws_66glk8`,
    üliõpilase kontroll, VUTT PR #872).
+   GT on vigane (nimed jm, §3.4k hoiatus) — sama käib ra_et treeningosa kohta.
 6. **Prantsuse:** registrist 17.–18. saj prantsuse kirjad/käsikirjad (HTR-United, FoNDUE FR-MSS, CATMuS modern) —
    väike osa (~3–5 %).
 7. Kuiv ehitus → topelt 0/0 → lähtetase uuel holdoutil → treening.

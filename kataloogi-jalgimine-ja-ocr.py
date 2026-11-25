@@ -33,7 +33,7 @@ from transformers import StoppingCriteria
 from unsloth import FastVisionModel
 from natsort import natsorted
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
-from prompt import INSTRUCTION, KURRENT_INSTRUCTION_V5  # noqa: F401
+from prompt import INSTRUCTION, KURRENT_INSTRUCTION_V7  # noqa: F401
 from imaging import MAX_PIXELS, fit_to_grid
 from loop_detect import is_looped
 
@@ -276,13 +276,16 @@ def ensure_model(model_type: str):
 #: Alates 14.10.2026 (v5 mudel kurrent-20261013) `KURRENT_INSTRUCTION_V5`:
 #: erineb ainult p 7 poolest — `<add>` lisamiskohas (VUTT ADR 0067) ja veeris
 #: `<m>`-ridadena. Mudel ja juhis vahetuvad KOOS (llama-server-hand.service).
+#:
+#: Alates 25.11.2026 (v7 mudel kurrent-20261124) `KURRENT_INSTRUCTION_V7`:
+#: lisandub p 8 — lehenumber `<fw>…</fw>` esimese reana (VUTT ADR 0070).
 INSTRUCTIONS = {
     # VUTT ADR 0077: alates trükimudelist print-base-r64-mi-vl-20261102 absoluutne
     # <f> (INSTRUCTION). Mudel ja juhis vahetuvad KOOS (llama-server-print.service);
     # vana <cs>-juhis on scripts/prompt_archive.py-s. VUTT-is samal ajal
     # config.OCR_OUTPUT_RELATIVE_CS = False.
     "print": INSTRUCTION,
-    "hand":  KURRENT_INSTRUCTION_V5,
+    "hand":  KURRENT_INSTRUCTION_V7,
 }
 
 
