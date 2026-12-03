@@ -147,6 +147,10 @@ while i < len(args):
         ENDPOINT = args[i + 1].rstrip("/"); i += 2
     elif a.startswith("--endpoint="):
         ENDPOINT = a.split("=", 1)[1].rstrip("/"); i += 1
+    elif a.startswith("--pixels="):
+        # pildieelarve px (resolutsioonisond 03.12.2026); serveri --image-max-tokens
+        # peab olema ≥ pixels/1024, muidu kärbib llama.cpp vaikselt
+        MAX_PIXELS = int(a.split("=", 1)[1]); i += 1
     elif a.startswith("--"):
         i += 1                      # --resume jt lipud
     else:
@@ -334,7 +338,7 @@ def pildi_data_uri(path: Path) -> str:
     1024), muidu kehtib llama.cpp vaikepiir 4096 ja pilt kärbitakse vaikselt.
     """
     with PILImage.open(path) as im:
-        pilt = fit_to_grid(im.convert("RGB"), resample=RESAMPLE_FILTER)
+        pilt = fit_to_grid(im.convert("RGB"), budget=MAX_PIXELS, resample=RESAMPLE_FILTER)
         buf = io.BytesIO()
         pilt.save(buf, "PNG", optimize=False)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()

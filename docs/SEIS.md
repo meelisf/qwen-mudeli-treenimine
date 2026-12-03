@@ -8,7 +8,7 @@ Tööjaotus: **`SPIKKER.md` = kuidas asju käivitada.** **See fail = mida me
 teame ja mis seisus oleme.** Lõpetatud uurimused: `docs/arhiiv/` — neid ei
 uuendata ja osa järeldusi seal EI KEHTI.
 
-Viimati uuendatud: **24.11.2026** (korrastus: §3.4i–m, §3.5, §5, §6; Herrnhuti test §3.4m p 0)
+Viimati uuendatud: **03.12.2026** (§2.8 resolutsioonisond + merger treenimata); enne 24.11 (korrastus: §3.4i–m, §3.5, §5, §6; Herrnhuti test §3.4m p 0)
 
 **Praegu (24.11):** tootmises käsikiri v5 `kurrent-20261013` (§1). **v7 treening käib** Rocketis (töö 3914228,
 lõpp ~25.11 lõuna; andmestik §3.4k). Järgmine: v7 hindamine ja **v8 tööjärjekord §3.4m**. Abidokumendid:
@@ -241,6 +241,36 @@ kombinatsioon 8 127. **Kärbet ei ole, `max_seq_length` ei vaja tõstmist.**
 - „Uus Kurrendi mudel kaotab lühendi `u.`, see on regressioon" → **ei ole
   viga**, kasutaja otsus 31.08: lühend võib olla nii või naa, sisu on tähtis.
 - „Tokenivaru on 50" → tegelik 343 (193 lipuga).
+
+### 2.8 Pildi resolutsioon ei ole käsikirja pudelikael (sond 03.12.2026)
+
+**Sama v7 checkpoint** (`kurrent-20261124-Q8_0`) v7 holdoutil (270 lk) nelja pildieelarvega
+(`scripts/res_sond.sh`, võrdlus `scripts/res_sond_vordle.py`, `eval_kurrent.py --pixels=N`; kärbet ei olnud,
+visuaaltokeneid = px/1024 igal eelarvel). Keskmine CER:
+
+| | 3,07 MP | **5,12 MP** (praegu) | 6,55 MP | 8,19 MP |
+|---|---|---|---|---|
+| KOKKU 270 | 6,56 | 6,57 | 5,98 | 6,08 |
+| ilma leibniz_val, 260 | 4,96 | **4,81** | 4,82 | 4,84 |
+| kontroll (≤5,12 MP lähtepilt, 56) | 5,02 | 4,91 | 4,90 | 4,91 |
+| s/lk (llama.cpp) | 3,0 | 4,5 | 5,6 | 6,8 |
+
+- **Praegune 5,12 MP on platool.** Ülespoole: 0 võitu (suurtel lehtedel 17 paremaks / 15 halvemaks >1 pp =
+  müra). Allapoole: väike kahju (+0,15 pp, 35 halvemaks / 11 paremaks).
+- **KOKKU võit tuleb ainult leibniz_val-ist** (52 → 36 %): ladina käsikiri, **kahelehelised pildid** (`…r-…v`,
+  13–23 MP), kus iga lehekülg saab pool eelarvest; kaalub ühe tsükliga leht 0006 (318 → 192 %).
+  → sihitud lahendus = topeltlehe pilt pooleks enne OCR-i, mitte üldine resolutsioonitõus.
+- Mälu: 8,19 MP lisab teenusele ~0,5 GB (25,6 → 26,1 GB koos trükiserveriga) — mahuks, aga pole põhjust.
+- **Järeldus v8 jaoks:** kõrgema resolutsiooniga treening (GPT soovitus 03.12, E1) **ei ole prioriteet** —
+  sisendinfo jõuab mudelini; vead on valdavalt keelelised / GT-st (vrd Klinger §3.4k). Hoiatus: >5,12 MP oli
+  treeningjaotusest väljas, aga 3,07 MP tulemus (pea muutumatu) näitab sama: mudel on resolutsiooni suhtes tundetu.
+- Korduvus: 25.11 jooks vs 03.12 5,12 MP, sama seadistus: 7/270 lehte erinevad >1 pp (-np 4 batch'i mittedeterminism).
+
+**Kõrvalleid (03.12, adapteri võtmed):** v7 LoRA katab keelemudeli (Gated DeltaNet `in_proj_qkv/z/a/b`, `out_proj`,
+täistähelepanu `q/k/v/o`, MLP; 173 M) ja ViT 27 plokki (`qkv`, `proj`, `linear_fc1/2`; 31 M), **aga mitte
+`visual.merger`-it ega patch embed'i** — Unslothi regex nõuab teekonnas `attn|mlp`. Rocketi keskkond = LOSS
+(unsloth 2026.5.8, transformers 5.2.0, peft 0.18.1). §3.4m p 0c „külmutatud keelemudel + projektor" eeldab, et
+merger treenib — tuleb lisada (`target_modules` või `modules_to_save`).
 
 ---
 
