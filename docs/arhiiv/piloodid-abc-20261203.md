@@ -1,0 +1,30 @@
+# Pilootkatse A/B/C (03.12.2026) — tulemus: v7 retsept jääb
+
+Küsimus: kas GPT soovitused (03.12) parandavad kurrendi treeningut? Kõik piloodid: sama 2 500 lk valim
+(`data/kurrent_pilot`, `scripts/build_kurrent_pilot.py`), v7 retsept (r=64, 2 epohhi, LR 2e-4, bf16), Rocket H200,
+eval v7 holdoutil (270 lk) GGUF Q8_0 + llama.cpp, `--prompt kurrent_v7` (`scripts/pilot_eval.sh`, `scripts/pilot_vordle.py`).
+Rocketi tööd: A 4259153, B 4259154, C 4259155 (kõik ~2 h 55 min, kokku ~20 €; testid 4259073/4259074).
+
+| | A (v7 retsept) | B (+ visual.merger LoRA) | C (Qwen3.5-9B-Base) | A epohh-1 |
+|---|---|---|---|---|
+| KOKKU CER | **12,6 %** | 18,7 % | 18,7 % | 22,8 % |
+| tsükliga lehti (ratio > 1,5) | **2** | 6 | 7 | — |
+| CER ilma tsükliteta (258 lk) | **8,28** | 8,56 | 8,64 | — |
+| mediaan (258 lk) | **5,80** | 6,10 | 6,31 | — |
+| lehti vs A > 1 pp | — | 36 parem / 49 halvem | 31 parem / 60 halvem | — |
+| train_loss | 0,450 | 0,449 | 0,442 | — |
+
+Viide: v7 (19,7k lk) samal holdoutil 6,6 %.
+
+**Järeldused**
+- **Merger (B):** ei aita. Rohkem tsükleid, tsükliteta veidi halvem. Merger jääb LoRA-st välja (`--merger` lipp alles).
+- **Base (C):** halvem, eriti tsüklid ka kergetel lehtedel (kantiana 584: 4 → 631 %) — instruct-treening annab
+  lõpetamisoskuse. Hüpotees „Base on diplomaatilisem" ei leidnud tuge. Hoiatus: mõõdetud 2,5k lk peal; v8 mahus
+  vahe võib kahaneda, aga mõlemad katsed samas suunas → ei korda.
+- **Epohhid:** 2,5k lk peal annab 2. epohh palju (22,8 → 12,6 %). v8 (~30k lk) jaoks see otse üle ei kandu —
+  v7 kaokõver on parem tõend; 1 epohh v8-s ainult koos vaheevaliga (epohh-1 adapter salvestub niikuinii).
+- Koos resolutsioonisondiga (SEIS §2.8): retsepti tehniline pool on õige; hoob = andmed (GT kvaliteet, tasakaal)
+  + tsüklid (teenuse tsüklituvastus §6 p 5, Leibnizi topeltlehe poolitus).
+
+**Lõpetamata (03.12 23:50):** B ja C epohh-1 eval jooksis veel — täistabel allikate kaupa
+`logs/pilot-eval-20261203.log` lõpus (`venv/bin/python scripts/pilot_vordle.py`).

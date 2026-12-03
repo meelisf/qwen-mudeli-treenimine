@@ -813,7 +813,7 @@ on alati vigu (osaline GT, vale rea järjekord, kirjavead, toimetaja lisandused)
    5090-l koos trükimudeliga (27B Q4 + 9B napilt, 2 × 27B ei mahu), 27B lugemine ~3× aeglasem, treening ~3× kallim
    (35k lk ~200 €/jooks); Inklingi test (#858): alusmudeli eelteadmised trükil ei kandunud kurrendile. Gemini nimetatud
    2026 II poole mudelid (Qwen3.8-27B, Gemma 4 12B, LightOnOCR-3 4B jt) kontrolli HF-ist enne plaanimist — kontrollimata.
-   d) **Piloodid A/B/C (ette valmistatud 03.12, käivitamata):** `data/kurrent_pilot` = 2 500 lk proportsionaalne valim
+   d) **TULEMUS 03.12: v7 retsept jääb — merger (B) ja Base (C) mõlemad halvemad (KOKKU 18,7 vs A 12,6 %, rohkem tsükleid); A epohh-1 22,8 %. Raport `docs/arhiiv/piloodid-abc-20261203.md`.** Piloodid A/B/C (KÄIVITATUD 03.12 ~18:15, Rocket tööd A 4259153 / B 4259154 / C 4259155, lõpp ~21:30; testid 4259073/4259074 rohelised: B +1 146 880 param, C template OK, tipp 28,6 GB, 16,8 s/samm):** `data/kurrent_pilot` = 2 500 lk proportsionaalne valim
    v7 treeningosast (`scripts/build_kurrent_pilot.py`, seed 3407), holdout = v7 270. Rocketis `pilot.sbatch A|B|C`
    (koopia `scripts/rocket/pilot.sbatch`), väljund `runs/pilot-x/models/qwen3.5-ocr-kurrent-<kuup>-pilot-x`.
    **A** = v7 retsept; **B** = + `--merger` (merger LoRA, regex kontrollitud: +2 moodulit 356-le); **C** =

@@ -87,6 +87,16 @@ for nimi in FRONTEND_FILES:
         kopeeritud.append(nimi)
 print(f"Frontend-failid ametlikust baasist: {', '.join(kopeeritud)}")
 
+# Qwen3.5-9B-Base'il (piloot C, 03.12.2026) chat template'i ei ole — ilma selleta paneb
+# convert_hf_to_gguf GGUF-i vale/puuduva malli ja llama-server vormib prompti valesti.
+# Treening kasutas instruct-mudeli malli (train_kurrent.py) → sama siia.
+if not (OUT / "chat_template.jinja").exists():
+    src = ADAPTER / "chat_template.jinja"
+    if not src.exists():
+        src = Path(snapshot_download("unsloth/Qwen3.5-9B", allow_patterns=["chat_template.jinja"])) / "chat_template.jinja"
+    shutil.copy2(src, OUT / "chat_template.jinja")
+    print(f"Chat template: alusmudelil puudus → {src}")
+
 kokku = sum(f.stat().st_size for f in OUT.glob("*")) / 1024**3
 print(f"\nValmis: {OUT} ({kokku:.1f} GB)")
 print("Järgmine samm:")
