@@ -813,6 +813,14 @@ on alati vigu (osaline GT, vale rea järjekord, kirjavead, toimetaja lisandused)
    5090-l koos trükimudeliga (27B Q4 + 9B napilt, 2 × 27B ei mahu), 27B lugemine ~3× aeglasem, treening ~3× kallim
    (35k lk ~200 €/jooks); Inklingi test (#858): alusmudeli eelteadmised trükil ei kandunud kurrendile. Gemini nimetatud
    2026 II poole mudelid (Qwen3.8-27B, Gemma 4 12B, LightOnOCR-3 4B jt) kontrolli HF-ist enne plaanimist — kontrollimata.
+   d) **Piloodid A/B/C (ette valmistatud 03.12, käivitamata):** `data/kurrent_pilot` = 2 500 lk proportsionaalne valim
+   v7 treeningosast (`scripts/build_kurrent_pilot.py`, seed 3407), holdout = v7 270. Rocketis `pilot.sbatch A|B|C`
+   (koopia `scripts/rocket/pilot.sbatch`), väljund `runs/pilot-x/models/qwen3.5-ocr-kurrent-<kuup>-pilot-x`.
+   **A** = v7 retsept; **B** = + `--merger` (merger LoRA, regex kontrollitud: +2 moodulit 356-le); **C** =
+   `--base=unsloth/Qwen3.5-9B-Base` (chat template instruct-mudelilt; eritokenite normid Base'is = instruct, ehk
+   treenitud). Prognoos: 625 sammu × 16,8 s ≈ 3,2 h ≈ 7 € piloot, kolm ≈ 22 € (hind v5 järgi ~2,2 €/h). Hindamine
+   LOSSis GGUF-iga (`res_sond`-iga sama ahel). Otsus segmentide kaupa; 2,5k lk mudelid on v7-st nõrgemad — võrreldakse
+   ainult omavahel. Epohh-1 adapterid salvestuvad eraldi (tasuta lisapunkt).
 1. **Stiil lukku** (`docs/gt-stiil.md`): täitekriips `—`, u-kaar `ū`→`u`, toimetaja märkused välja, `<fw>`, `ſ`→`s`,
    makron. **Üks ühine teisendusmoodul** kõigile ehitajatele (praegu `kurrendi_kuju` igas ehitajas eraldi → triiv).
 2. **Ehitajad ühe malli järgi** (metadata.csv, holdout.txt terved dokumendid, images/, kontroll.tsv):

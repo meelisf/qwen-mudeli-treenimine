@@ -85,6 +85,9 @@ WORKERS = 0                         # --workers=N
 # v5/v6 GT-ga treenimiseks oli V5 (git ajalugu).
 # Vana data/kurrent (v4) ei sisalda märgendeid — selle jaoks anna --data-dir selgesõnaliselt.
 DATA_DIR = "data/kurrent_v5m"       # --data-dir=<kaust>
+MERGER = "--merger" in sys.argv     # + visual.merger LoRA (piloot B, 04.12.2026): Unslothi regex jätab
+                                    # mergeri välja (teekonnas pole attn|mlp) — SEIS §2.8
+RUN_NAME = ""                       # --name=<sufiks>: väljundkaustad ...-{kuupäev}-{sufiks} (piloodid)
 
 for i, arg in enumerate(sys.argv):
     if arg.startswith("--base="):
@@ -107,6 +110,8 @@ for i, arg in enumerate(sys.argv):
         WORKERS = int(arg.split("=", 1)[1])
     elif arg.startswith("--data-dir="):
         DATA_DIR = arg.split("=", 1)[1].rstrip("/")
+    elif arg.startswith("--name="):
+        RUN_NAME = arg.split("=", 1)[1]
 
 # Kas baasmudel on lokaalne checkpoint (LoRA juba küljes) või HF mudel?
 FROM_CHECKPOINT = Path(BASE_MODEL).exists()
@@ -130,7 +135,7 @@ if USE_HOLDOUT and not Path(HOLDOUT_PATH).exists():
     print(f"Viga: holdout puudub ({HOLDOUT_PATH}); kõige peal treenimiseks anna --no-holdout")
     sys.exit(1)
 
-DATE_STAMP  = datetime.now().strftime("%Y%m%d")
+DATE_STAMP  = datetime.now().strftime("%Y%m%d") + (f"-{RUN_NAME}" if RUN_NAME else "")
 OUTPUT_PATH = f"models/qwen3.5-ocr-kurrent-{DATE_STAMP}"
 CKPT_DIR    = f"models/checkpoints-kurrent-{DATE_STAMP}"
 
@@ -191,6 +196,16 @@ model, tokenizer = FastVisionModel.from_pretrained(
 
 tokenizer.truncation = False
 
+# Qwen3.5-9B-Base'il (piloot C) chat template'i ei ole → instruct-mudeli oma (sama tokenizer,
+# eritokenid <|im_start|>/<|im_end|> on Base'is treenitud — normid kontrollitud 03.12.2026).
+if not getattr(tokenizer, "chat_template", None):
+    from transformers import AutoProcessor
+    _ct = AutoProcessor.from_pretrained("unsloth/Qwen3.5-9B").chat_template
+    tokenizer.chat_template = _ct
+    if hasattr(tokenizer, "tokenizer"):
+        tokenizer.tokenizer.chat_template = _ct
+    print("Chat template: puudus alusmudelil → võetud unsloth/Qwen3.5-9B-st")
+
 print(f"Baasi laadimine: {'4-bit (QLoRA)' if LOAD_4BIT else 'bf16'}")
 
 tokenizer.image_processor.size = {
@@ -204,8 +219,16 @@ if FROM_CHECKPOINT:
     # Checkpoint sisaldab juba LoRA adaptereid – get_peft_model() EI tohi järgneda
     print("Mudel laaditud (LoRA adapterid juba küljes).")
 else:
+    _target = None
+    if MERGER:
+        from unsloth_zoo.peft_utils import get_peft_regex
+        _target = get_peft_regex(
+            model, finetune_vision_layers=True, finetune_language_layers=True,
+            finetune_attention_modules=True, finetune_mlp_modules=True,
+        ) + r"|(?:.*\bvisual\.merger\.(?:linear_fc1|linear_fc2))"
     model = FastVisionModel.get_peft_model(
         model,
+        target_modules=_target,             # None = Unslothi regex finetune_* lippudest
         finetune_vision_layers=True,
         finetune_language_layers=True,
         finetune_attention_modules=True,
@@ -218,6 +241,11 @@ else:
         use_gradient_checkpointing=False if NO_GC else "unsloth",
     )
     print(f"LoRA adapterid lisatud (r={LORA_RANK}).")
+    _merger_lora = [n for n, _ in model.named_parameters() if "visual.merger" in n and "lora_" in n]
+    print(f"Merger LoRA: {len(_merger_lora)} tensorit" + (" (--merger)" if MERGER else ""))
+    if MERGER and len(_merger_lora) != 4:
+        print("Viga: --merger, aga mergeri LoRA-t ei tekkinud (ootus 4 tensorit: fc1/fc2 × A/B)")
+        sys.exit(1)
 model.print_trainable_parameters()
 
 # ---------------------------------------------------------------------------
