@@ -26,5 +26,16 @@ Viide: v7 (19,7k lk) samal holdoutil 6,6 %.
 - Koos resolutsioonisondiga (SEIS §2.8): retsepti tehniline pool on õige; hoob = andmed (GT kvaliteet, tasakaal)
   + tsüklid (teenuse tsüklituvastus §6 p 5, Leibnizi topeltlehe poolitus).
 
-**Lõpetamata (03.12 23:50):** B ja C epohh-1 eval jooksis veel — täistabel allikate kaupa
-`logs/pilot-eval-20261203.log` lõpus (`venv/bin/python scripts/pilot_vordle.py`).
+**Epohh-1 adapterid (eval lõppes 04.12 00:30):**
+
+| | A | B | C | A e1 | B e1 | C e1 |
+|---|---|---|---|---|---|---|
+| KOKKU keskmine | 12,65 | 18,73 | 18,73 | 22,77 | 30,90 | 23,51 |
+| **KOKKU mediaan** | **6,10** | 6,33 | 6,62 | 7,81 | 7,66 | 7,81 |
+| tsükliga lehti | 2 | 6 | 7 | 8 | 5 | 7 |
+
+Epohh-1 järel on kolm varianti mediaani järgi võrdsed (7,7–7,8 %), keskmisi veavad tsüklid (B e1 ra_et 134 %,
+A e1/C e1 hanse_xvi ~152 %). Teise epohhiga eristub A (mediaan 6,10 vs 6,33 / 6,62) ja tsükleid jääb kõige vähem.
+Mediaan on siin usaldusväärsem mõõt kui keskmine: üks tsükliga leht muudab allika keskmist kümneid pp
+(nt xix_read_1900 A 105 % = üks leht; leibniz_val A 33 % < v7 52 % = tsükli juhus, mitte A eelis).
+Täistabel allikate kaupa: `logs/pilot-eval-20261203.log` lõpp, `venv/bin/python scripts/pilot_vordle.py`.
