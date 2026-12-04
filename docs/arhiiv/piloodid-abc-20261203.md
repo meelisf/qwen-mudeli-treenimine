@@ -39,3 +39,5 @@ A e1/C e1 hanse_xvi ~152 %). Teise epohhiga eristub A (mediaan 6,10 vs 6,33 / 6,
 Mediaan on siin usaldusväärsem mõõt kui keskmine: üks tsükliga leht muudab allika keskmist kümneid pp
 (nt xix_read_1900 A 105 % = üks leht; leibniz_val A 33 % < v7 52 % = tsükli juhus, mitte A eelis).
 Täistabel allikate kaupa: `logs/pilot-eval-20261203.log` lõpp, `venv/bin/python scripts/pilot_vordle.py`.
+
+**Koristus 04.12:** pilootide adapterid (kohalik `models/…-pilot-*`, 4,7 GB) ja Rocketi `runs/pilot-{a,b,c}` (17,6 GB, k.a checkpointid) kustutatud — otsus tehtud, taastamine = uus jooks `scripts/rocket/pilot.sbatch`-iga. Alles: eval-tulemused `data/kurrent_v7/eval/kurrent-20261203-pilot-*` (`pilot_vordle.py` töötab) ja Rocketi GPU-logid `logs/rocket-pilot-20261203/`.
