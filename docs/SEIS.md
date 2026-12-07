@@ -874,7 +874,7 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 | 2d | `vutt_vennaste` (`build_vutt_kasikiri.py --vennaste`): vennastekoguduse **Parandatud** lehed | ✅ 07.12 | 223 lk / 35 teost, holdout 11 (terved dok.); kasutaja 07.12: transkribeerija normaliseerib kohati → pistekontroll otsustab |
 | 2e | Kantiana/Klinger/Vasar uuesti 07.12 snapshot'ist | ✅ 07.12 | kasutaja 07.12: Klinger VUTT-ist (Riegeri kujud talutavad); tulemus **identne v7 koopiatega** (0 muutunud lehte), holdout samad; vanad `*.v7-20261124` /data all |
 | 3 | Pistekontroll iga uue allika kohta | 🔄 👤 | v7 mudel üle allikate: `gt_kontroll.py --data-dir data/X --prompt kurrent_v7 --ka-holdout` (logid `logs/kontroll-2c-*.log`, `kontroll-vennaste-*.log`) → `piste_html.py --allikas X` → `data/X/piste.html` (iseseisev, scp sülearvutisse). Kasutaja vaatab: bozen, fondue, mkn, frauen, fanny, vennaste. **Sihtaeg 12.–16.12** |
-| 4 | `build_kurrent_v8.py`: kvooditabel, kuivehitus, topelt 0/0, holdout | ⏳ | v7 ehitaja mall |
+| 4 | `build_kurrent_v8.py`: alus `data/kurrent_v7` + uued allikad, `yhtlusta` kõigile, kvoot 1 500, `jata.txt`, topelt 0/0 | 🔄 skript ✅ | kuiv `--koik` 07.12: **~22 400 lk** (+ Frauen/Fanny ~390 → ~22 800), holdout 335; v7 baasis yhtlusta 1 099 lehte; 26 vutt_kasikiri lehte juba v7-s (vutt_horedad) → v7 versioon jääb. Allikas läheb sisse alles `KINNITATUD`-sse lisamisel (kasutaja piste järel). Treening hinnang ~26 h (v7 19 987 lk ≈ 23 h H200) |
 | 5 | Rocket: andmed üles, testtöö, treening (`train_v8.sbatch`, vahepunktid) | ⏳ | start ≤ 19.–20.12 |
 | 6 | (jaanuar) GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | ⏳ | ei ole tähtaja osa |
 
@@ -896,6 +896,8 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
   õ → ō (sedelkataloogid „pōhjal", 1984-album-academicum, Gezelius 1690, 1759-diarium `<lōpp>` 116 lk …; skaneering
   ~40 teost / ~190 lk, osa valepositiivseid). Treeningusse ei lähe (ehitaja jätab välja), aga VUTT-is vaja parandada
   (õ git-ajaloost tagasi) → eraldi ülesanne. Fanny GT ei märgi reapoolitust (`Sonnen` / `schirms`) → pistekontrolli küsimus.
+- 07.12: `build_kurrent_v8.py` kirjutatud (etapp 4 skript). Ootel: piltide allalaadimine (Frauen/Fanny), v7 mudelikontroll,
+  piste.html-id → kasutaja ülevaatus → `KINNITATUD` + `jata.txt` → ehitus.
 
 ### 3.5 Retsept, kui vaja korrata
 
