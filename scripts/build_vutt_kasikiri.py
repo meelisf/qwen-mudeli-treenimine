@@ -80,6 +80,12 @@ def vennaste_sulud(t):
     return t, None
 
 
+# Transkribeerija jättis <ann> sisse teksti, mida pildil EI OLE (vana automaattranskriptsioon, templi „tõlgendus“);
+# märkus ütleb seda ise → leht välja (kasutaja leid 07.12, kkrxpe lk 1). 6hivis: rootsi plokk „den 18. april 1682“
+# viitab eelmise lehe märkusele, kahtlane.
+ANN_POLE_PILDIL = re.compile(r"(ei ole|pole) siin kirjas|automaattranskribeering|AI interpretatsioon", re.I)
+KAHTLASED_LEHED = {"6hivis"}
+
 O_VIGA = re.compile(r"\w*(?:vōi|ōpeta|pōh|lōp|sōna|tōu|ōig|kōik|mōis|pōlv|nōu|sōja|vōtt|ōhtu|mōtt|lōun|kōne|mōj|sōit|tōes|mōist)\w*", re.I)
 
 
@@ -126,10 +132,15 @@ def main():
             if j.name.startswith("_"):
                 continue
             try:
-                if json.load(open(j, encoding="utf-8")).get("status") not in STAATUSED:
+                lehe_json = json.load(open(j, encoding="utf-8"))
+                if lehe_json.get("status") not in STAATUSED:
                     continue
             except Exception:
                 continue
+            mark = [x.get("comment", "") for x in lehe_json.get("text_annotations") or []]
+            if any(ANN_POLE_PILDIL.search(c) for c in mark) or j.stem.rsplit("-", 1)[-1] in KAHTLASED_LEHED:
+                stat["välja: <ann> tekst pole pildil"] += 1
+                print(f"  välja (ann pole pildil): {w.name}/{j.stem}"); continue
             txt, jpg = j.with_suffix(".txt"), j.with_suffix(".jpg")
             if not jpg.exists() or not txt.exists():
                 stat["pilt/tekst puudub"] += 1; continue
