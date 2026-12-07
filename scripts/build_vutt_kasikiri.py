@@ -57,6 +57,29 @@ KUIV = "--kuiv" in sys.argv
 # VUTT-i andmeviga (leitud 07.12): lühendusmärgi migratsioon (ADR 0062) tegi teostes, mille `languages` on tühi
 # või ilma est-ita, õ → ō (sedelkataloog „pōhjal", „ōpetaja"). Selline leht treeningusse EI lähe, kuni VUTT-is
 # parandatud. Muster = levinud eesti tüved ō-ga (ladina lühendid nō/cō ei sobi mustriga).
+# Vennastekoguduse transkribeerija tavad (kasutaja otsus 07.12, SEIS §3.4n 2d):
+#   {sõna} läbikriipsutus → sisu välja; [sõna] arvatav lugem → sulud maha, sõna jääb;
+#   […] / [.] / [Sch...te] loetamatu ja sõna(laiendus) → leht välja (GT-st puuduks pildil olev / lisanduks puuduv tekst)
+V_KRIIPS = re.compile(r" ?\{[^{}]*\}")
+V_LOETAMATU = re.compile(r"\[[^\]]*\.\.[^\]]*\]|\[\.+\]|\[\s*\]")
+V_LAIENDUS = re.compile(r"\w\([^()\s]+\)")
+V_ARVATAV = re.compile(r"\[([^\[\]]+)\]")
+
+
+def vennaste_sulud(t):
+    """(tekst, põhjus) — põhjus ≠ None → leht välja."""
+    if V_LOETAMATU.search(t):
+        return None, "loetamatu […]"
+    if V_LAIENDUS.search(t):
+        return None, "laiendus sõna(xx)"
+    t = V_KRIIPS.sub("", t)
+    t = V_ARVATAV.sub(r"\1", t)
+    t = re.sub(r"^ +| +$", "", re.sub(r"  +", " ", t), flags=re.M)
+    if re.search(r"[\[\]{}]", t):
+        return None, "paaritu sulg"
+    return t, None
+
+
 O_VIGA = re.compile(r"\w*(?:vōi|ōpeta|pōh|lōp|sōna|tōu|ōig|kōik|mōis|pōlv|nōu|sōja|vōtt|ōhtu|mōtt|lōun|kōne|mōj|sōit|tōes|mōist)\w*", re.I)
 
 
@@ -124,6 +147,12 @@ def main():
                 print(f"  välja (tühi-märgend): {w.name}/{j.stem}: {t[:50]!r}"); continue
             else:
                 t = vutt_kurrendiks(t)
+                if VENNASTE:
+                    n_k, n_a = len(V_KRIIPS.findall(t)), len(V_ARVATAV.findall(t))
+                    t, pohjus = vennaste_sulud(t)
+                    if pohjus:
+                        stat[f"välja: {pohjus}"] += 1; continue
+                    stat["{läbikriipsutus} eemaldatud"] += n_k; stat["[arvatav] sulud maha"] += n_a
                 # õ lehel = eesti tekst, ka kui teose `languages` seda ei ütle (eestlaste kirjad) → tilde jääb
                 if not valvur and not re.search("[õÕ]", unicodedata.normalize("NFC", t)):   # ka lagundatud o+U+0303
                     t = puhasta(t, makr)
