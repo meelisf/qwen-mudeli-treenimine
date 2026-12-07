@@ -907,6 +907,7 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
   õ → ō (sedelkataloogid „pōhjal", 1984-album-academicum, Gezelius 1690, 1759-diarium `<lōpp>` 116 lk …; skaneering
   ~40 teost / ~190 lk, osa valepositiivseid). Treeningusse ei lähe (ehitaja jätab välja), aga VUTT-is vaja parandada
   (õ git-ajaloost tagasi) → eraldi ülesanne. Fanny GT ei märgi reapoolitust (`Sonnen` / `schirms`) → pistekontrolli küsimus.
+- 07.12: mkn jata.txt: GN_A_351_00000585, GN_A_355_00000019 — pooleli transkriptsioon (allika PAGE-is 21/23 ja 17/24 rida ilma tekstita; kasutaja piste). Teisi tühjade ridadega lehti mkn-is ei ole.
 - 07.12: **sbb_frauen KINNITATUD**; jata.txt 4 lk: 1841957879_00000050, 1841957429_00000012, 1841955086_00000007, 1841956589_00000008 (kasutaja piste).
 - 07.12: Frauen lk nr ülemises 15 %-s → `<fw>` ka arhiivimärke („acc. Darmst. …“) järel (kasutaja: 1841956589_00000005; 13 lk said juurde). Ainult-numbriga lehed jäävad nüüd ehitusel ise välja (GT-ta leht). Frauen **177 lk**, `<fw>` 119, holdout 13 (uus valik), CER mediaan 4,4 %. Kuiv: 176 lk v8-sse.
 - 07.12: Frauen jata.txt 16 lk (kasutaja: sisuliselt tühjad lehed, GT = ainult arhiivi lehenumber, 15 lk; + 1841957879_00000050 GT poolik). Frauen kuiv: 176 lk, holdout 9.
