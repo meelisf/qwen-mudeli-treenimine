@@ -31,6 +31,24 @@ VIRTUAL_ENV=venv venv/bin/uv pip install <pakk>
 
 Python 3.12, torch cu128 (RTX 5090). Pikk treening käib **tmux-is**.
 
+## Kettad ja `data/` paigutus (alates 07.12.2026)
+
+Suured andmed on teisel kettal **`/data`** (Samsung 990 PRO 4TB, ext4, fstab `nofail`):
+`/data/models` (`models/` = sümlink), `/data/datasets`, `/data/hf-cache`
+(`~/.cache/huggingface` = sümlink), `/data/backups/vutt` (VUTT öine backup;
+`~/vutt-backups` = sümlink sinna, skriptide vaikimisi teed töötavad).
+
+- **`data/` on PÄRIS kaust, mitte sümlink.** Gitis jälgitud failid (skriptid, LOEMIND,
+  metadata.csv, holdout.txt) on päris failid; kõik muu on sümlink `/data/datasets/...` alla.
+  Põhjus: git ei käi sümlingist läbi — kui `data/` oli tervikuna sümlink, nägi git
+  jälgitud faile kustutatuna ja `git commit -a` oleks need repost eemaldanud.
+- **Uus suur andmekaust** → loo `/data/datasets/<nimi>`, tee `ln -s /data/datasets/<nimi> data/<nimi>`
+  ja lisa rida `/data/<nimi>` faili `.git/info/exclude`. Muidu satub ta /home kettale.
+- Ära tee `data/`-st uuesti terviklikku sümlinki ega kustuta `.git/info/exclude` sümlingiridu.
+- `data.old/` (91 GB) ja `models.old/` on kolimiseelsed koopiad /home all — kustutamine on kasutaja otsus.
+- GPU võimsuspiir on **400 W** (vt `docs/masina-parameetrid.md`); 16-pin juhtme vaatas
+  ülikooli IT üle (12.2026): õige ja korras.
+
 ## Kõvad reeglid – neid on lihtne valesti teha
 
 - **Käsikirju ei tohi ajada trükimudeliga** ega vastupidi. Käsikiri
