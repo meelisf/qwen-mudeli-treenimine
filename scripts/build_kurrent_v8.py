@@ -28,7 +28,8 @@ ALLIKAD = [Path("data/vutt_kasikiri"), Path("data/vutt_vennaste"), Path("data/tr
            Path("data/sbb_frauen"), Path("data/sbb_fanny")]
 # Pistekontrolli läbinud (kasutaja). VUTT-i Valmis/trükk ei vaja (inimese kinnitatud); välisallikad + vennaste vajavad.
 KINNITATUD = {"vutt_kasikiri", "truk_kurrendiks",
-              "vutt_vennaste"}          # 07.12 kasutaja: piste läbitud, 6 lk jata.txt-s
+              "vutt_vennaste",          # 07.12 kasutaja: piste läbitud, jata.txt
+              "fondue_de18"}            # 07.12 kasutaja: piste läbitud, jata.txt 4 lk
 KVOOT = 1500                 # SEIS §3.4m p 4: ükski sari ei domineeri (uutele allikatele; v7 baasi ei kärbita)
 SEED = 3407
 KEELATUD = re.compile(r"</?(catch|cs|i|b|f|hi|ann\d*|sig|rh|fn|pb|noodid)\b")
