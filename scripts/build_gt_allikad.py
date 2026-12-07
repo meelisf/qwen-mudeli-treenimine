@@ -138,7 +138,7 @@ def loe_page(s, geom_veeris=False):
             liik = _liik(_struct(tl) if _struct(tl) not in (None, "default", "text") else None, g.get("type"), _struct(g))
             te = [c for c in tl if _ln(c) == "TextEquiv"]
             u = [c for c in (te[-1] if te else []) if _ln(c) == "Unicode"]
-            t = re.sub(r"\s+", " ", (u[0].text or "") if u else "").strip()
+            t = re.sub(r"\s+", " ", _kriipsuta_valja((u[0].text or "") if u else "", tl.get("custom"))).strip()
             if liik == "t" and rid in geo:
                 liik = geo[rid]
             if not t or liik is None:
@@ -147,6 +147,17 @@ def loe_page(s, geom_veeris=False):
             y, x, h = _xy(co[0].get("points") if co else "")
             out.append((liik, y, x, h, t))
     return out
+
+
+_KRIIPS = re.compile(r"textStyle \{offset:(\d+); *length:(\d+);[^}]*strikethrough:true")
+
+
+def _kriipsuta_valja(tekst, custom):
+    """Transkribuse läbikriipsutus (TextLine custom `textStyle {offset; length; strikethrough:true}`) → tekst välja,
+    nagu kurrendi GT-stiilis (Bozen 135 kohta / 100 lk; kasutaja leid lk 72, 07.12). Nihked on toores Unicode'is."""
+    for o, n in sorted(((int(a), int(b)) for a, b in _KRIIPS.findall(custom or "")), reverse=True):
+        tekst = tekst[:o] + tekst[o + n:]
+    return tekst
 
 
 def _reg_kast(g):
@@ -273,6 +284,9 @@ def ehita(nimi, kuiv):
         if cfg.get("jata_sulud") and "〚" in s:
             stat["välja: 〚〛 toimetaja märgend"] += 1; continue
         read = loe_alto(s) if re.search(r"<(?:\w+:)?alto\b", s[:3000], re.I) else loe_page(s, cfg.get("geom_veeris", False))
+        if cfg.get("geom_veeris") and any(re.fullmatch(r":\S+:", r[4]) for r in read):
+            # Bozen: interlineaarne lisandus eraldi reana „:soll:“, sisestuskoht teadmata → <add> kohta ei saa → leht välja
+            stat["välja: interlineaar :sõna: eraldi real"] += 1; continue
         t = kokku(read)
         if not t.strip():
             stat["välja: GT-ta leht"] += 1; continue
