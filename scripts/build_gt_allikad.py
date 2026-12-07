@@ -21,7 +21,7 @@ Pildid: kohalik (hardlink, sama ketas) või allalaadimine (vahemälu /data/datas
 """
 import csv, glob, os, random, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -75,7 +75,8 @@ ALLIKAD = {
         # mkn_test-i (data/mkn_test, 20 lk) dokumendid = holdout-dokumendid; holdouti lähevad AINULT need 20 lehte,
         # ülejäänud nende dokumentide lehed välja (mitte treeningusse) — SEIS §3.4m p 0b
         holdout_lehed="data/mkn_test/holdout.txt", valja_dok={"GN_1771_4_GN_A_158", "GN_1806_4_GN_A_354"},
-        jata_sulud=True, nimi=lambda x: f"{Path(x).parts[-3]}_{Path(x).stem}.jpg",
+        jata_sulud=True, fw_ylal=True, jarjenr_kontroll="scripts/andmed/mkn_mudeli_lehenumbrid.tsv",
+        nimi=lambda x: f"{Path(x).parts[-3]}_{Path(x).stem}.jpg",   # fw_ylal: lk nr jooksva pealkirja kõrval (kasutaja 07.12)
         markus="Herrnhuti Gemein-Nachrichten 1765–1807, Public Domain (github bertsky/mkn-kurrent-gt)"),
     "fondue_de18": dict(
         glob="FONDUE-DE-MSS-18/data/*/*.xml", pilt=_kohalik("."), dok=lambda x: Path(x).parts[-2], holdout=(None, 5), esinumber_valja=True, litt_veeris=True,
@@ -322,6 +323,52 @@ def pilt(xml, cfg, nimi, stat):
     return p
 
 
+def jarjenr_kontroll(lehed, tsv, stat):
+    """mkn: lehenumber failijärjekorra JA mudeli lugemi vastu (kasutaja 07.12: GT luges numbreid valesti — pildil
+    „11.“, GT „41.“; „20.“ → „90.“; osal lehtedel number puudu või prügi „.“, „1ch.“, „14.1.“).
+    Oodatav e = faili nr − dokumendi valdav nihe. Muudetakse ainult siis, kui KAKS allikat ühtivad:
+    järjestus + mudel (parandus/lisamine) või järjestus + GT ise (pealkirjaga kokku kirjutatud number lahku).
+    GT == mudel jääb alles (järjestuse katkestus); kõik muud lahknevused → leht välja."""
+    mud = {}
+    for l in open(tsv, encoding="utf-8"):
+        if l.strip() and not l.startswith("#"):
+            n, _, nr = l.rstrip("\n").partition("\t")
+            mud[n] = int(nr) if nr else None
+    def nr(t):
+        m = re.match(r"<fw>(\d+)\.?</fw>", t)
+        return int(m.group(1)) if m else None
+    nihked = defaultdict(Counter)
+    for x, n, t, dok in lehed:
+        if nr(t) is not None:
+            nihked[dok][int(Path(x).stem) - nr(t)] += 1
+    uus = []
+    for x, n, t, dok in lehed:
+        if not nihked[dok]:
+            uus.append((x, n, t, dok)); continue
+        e = int(Path(x).stem) - nihked[dok].most_common(1)[0][0]
+        m, g, L = mud.get(n), nr(t), t.split("\n")
+        fw = f"<fw>{e}.</fw>"
+        if g is not None:
+            if g == e or g == m:
+                pass
+            elif m == e:
+                L[0] = fw; stat["lehenumber parandatud (järjestus + mudel)"] += 1
+            else:
+                stat["välja: lehenumber kahtlane (GT ≠ järjestus ≠ mudel)"] += 1; continue
+        else:
+            a = re.match(rf"{e}\.\s+(\S.*)$", L[0])
+            b = re.match(rf"(.*\S)\s*\b{e}\.$", L[0])
+            if a or b:
+                L[0:1] = [fw, (a or b).group(1)]; stat["lehenumber pealkirjast lahku (järjestus + GT)"] += 1
+            elif m == e:
+                if L[0].startswith("<fw>") or (len(L[0].strip()) <= 5 and not re.search(r"[^\W\d_]{3}", L[0])):
+                    L[0] = fw; stat["lehenumber prügirea asemele (järjestus + mudel)"] += 1
+                else:
+                    L.insert(0, fw); stat["lehenumber lisatud (järjestus + mudel)"] += 1
+        uus.append((x, n, "\n".join(L), dok))
+    return uus
+
+
 def ehita(nimi, kuiv):
     cfg = dict(ALLIKAD[nimi]); cfg["_nimi"] = nimi
     xs = sorted(glob.glob(str(RAW / cfg["glob"])))
@@ -356,6 +403,8 @@ def ehita(nimi, kuiv):
             stat["välja: toimetaja nurksulg (liigitamata)"] += 1; continue
         n = cfg["nimi"](x) if "nimi" in cfg else f"{nimi}_{Path(x).stem}{'.JPG' if False else '.jpg'}"
         lehed.append((x, n, t, dok))
+    if cfg.get("jarjenr_kontroll"):
+        lehed = jarjenr_kontroll(lehed, cfg["jarjenr_kontroll"], stat)
     # holdout
     ho = set()
     if cfg.get("holdout_lehed"):
