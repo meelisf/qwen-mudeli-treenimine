@@ -78,7 +78,7 @@ ALLIKAD = {
         jata_sulud=True, nimi=lambda x: f"{Path(x).parts[-3]}_{Path(x).stem}.jpg",
         markus="Herrnhuti Gemein-Nachrichten 1765–1807, Public Domain (github bertsky/mkn-kurrent-gt)"),
     "fondue_de18": dict(
-        glob="FONDUE-DE-MSS-18/data/*/*.xml", pilt=_kohalik("."), dok=lambda x: Path(x).parts[-2], holdout=(None, 5),
+        glob="FONDUE-DE-MSS-18/data/*/*.xml", pilt=_kohalik("."), dok=lambda x: Path(x).parts[-2], holdout=(None, 5), esinumber_valja=True,
         markus="FoNDUE-DE-MSS-18, 18. saj saksa käsikirjad (HTR-United)"),
     "sbb_frauen": dict(
         glob="frauen_fokus/ms_PAGE/*/[0-9]*.xml", url=_sbb_url, dok=lambda x: Path(x).parts[-2], holdout=(None, 10),
@@ -287,6 +287,10 @@ def ehita(nimi, kuiv):
         if cfg.get("geom_veeris") and any(re.fullmatch(r":\S+:", r[4]) for r in read):
             # Bozen: interlineaarne lisandus eraldi reana „:soll:“, sisestuskoht teadmata → <add> kohta ei saa → leht välja
             stat["välja: interlineaar :sõna: eraldi real"] += 1; continue
+        if cfg.get("esinumber_valja") and read and re.fullmatch(r"\d{1,4}\.?", read[0][4]):
+            # FONDUE: esimene „rida“ on number, mida pildil POLE (P1120150 „11“, P1120167 „2“; kasutaja leid 07.12)
+            # — muidu teeks v8 fw_kuju sellest <fw> ja õpetaks olematut lehenumbrit
+            read = read[1:]; stat["esimene numbririda maha (pildil pole)"] += 1
         t = kokku(read)
         if not t.strip():
             stat["välja: GT-ta leht"] += 1; continue
