@@ -907,6 +907,7 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
   õ → ō (sedelkataloogid „pōhjal", 1984-album-academicum, Gezelius 1690, 1759-diarium `<lōpp>` 116 lk …; skaneering
   ~40 teost / ~190 lk, osa valepositiivseid). Treeningusse ei lähe (ehitaja jätab välja), aga VUTT-is vaja parandada
   (õ git-ajaloost tagasi) → eraldi ülesanne. Fanny GT ei märgi reapoolitust (`Sonnen` / `schirms`) → pistekontrolli küsimus.
+- 07.12: Frauen jata.txt 16 lk (kasutaja: sisuliselt tühjad lehed, GT = ainult arhiivi lehenumber, 15 lk; + 1841957879_00000050 GT poolik). Frauen kuiv: 176 lk, holdout 9.
 - 07.12: **sbb_fanny KINNITATUD**; jata.txt: 1878144588_00000074 (kasutaja: segadus GT-s).
 - 07.12: Fanny (kasutaja piste): pööratud tekstiga lehed välja (baasjoon püsti/tagurpidi = ümbrikud, aadressiväljad, külgkiri; 92 lk, sh kasutaja 10); kirja järjekorranumber (üleval/all/küljel) → `<fw>` esimeseks (53 lk). Fanny nüüd **106 lk**, holdout 10 (uus valik), CER mediaan 6,7 %. Reapoolitus GT-s endiselt märkimata.
 - 07.12: **read_bozen KINNITATUD** (kasutaja piste; lk 330 läbikriipsutus kinnitas reeglit).
