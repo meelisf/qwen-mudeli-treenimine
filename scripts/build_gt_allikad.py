@@ -82,7 +82,7 @@ ALLIKAD = {
         markus="FoNDUE-DE-MSS-18, 18. saj saksa käsikirjad (HTR-United)"),
     "sbb_frauen": dict(
         glob="frauen_fokus/ms_PAGE/*/[0-9]*.xml", url=_sbb_url, dok=lambda x: Path(x).parts[-2], holdout=(None, 10),
-        toimetaja=True, nimi=lambda x: f"frauen_{Path(x).parts[-2]}_{Path(x).stem}.jpg",
+        toimetaja=True, fw_ylal=True, nimi=lambda x: f"frauen_{Path(x).parts[-2]}_{Path(x).stem}.jpg",   # fw_ylal: lk nr ka arhiivimärke („acc. Darmst.“) järel (kasutaja 07.12)
         markus="Frauen* im Fokus (SBB), CC0, zenodo 11038498"),
     "sbb_fanny": dict(
         glob="fanny_wilhelm/*/[Pp][Aa][Gg][Ee]/[0-9]*.xml", url=_sbb_url, dok=lambda x: Path(x).parts[-3],
