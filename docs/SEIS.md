@@ -875,8 +875,19 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 | 2e | Kantiana/Klinger/Vasar uuesti 07.12 snapshot'ist | ✅ 07.12 | kasutaja 07.12: Klinger VUTT-ist (Riegeri kujud talutavad); tulemus **identne v7 koopiatega** (0 muutunud lehte), holdout samad; vanad `*.v7-20261124` /data all |
 | 3 | Pistekontroll iga uue allika kohta | 🔄 👤 | v7 mudel üle allikate: `gt_kontroll.py --data-dir data/X --prompt kurrent_v7 --ka-holdout` (logid `logs/kontroll-2c-*.log`, `kontroll-vennaste-*.log`) → `piste_html.py --allikas X` → `data/X/piste.html` (iseseisev, scp sülearvutisse). Kasutaja vaatab: bozen, fondue, mkn, frauen, fanny, vennaste. **Sihtaeg 12.–16.12** |
 | 4 | `build_kurrent_v8.py`: alus `data/kurrent_v7` + uued allikad, `yhtlusta` kõigile, kvoot 1 500, `jata.txt`, topelt 0/0 | 🔄 skript ✅ | kuiv `--koik` 07.12: **~22 400 lk** (+ Frauen/Fanny ~390 → ~22 800), holdout 335; v7 baasis yhtlusta 1 099 lehte; 26 vutt_kasikiri lehte juba v7-s (vutt_horedad) → v7 versioon jääb. Allikas läheb sisse alles `KINNITATUD`-sse lisamisel (kasutaja piste järel). Treening hinnang ~26 h (v7 19 987 lk ≈ 23 h H200) |
-| 5 | Rocket: andmed üles, testtöö, treening (`train_v8.sbatch`, vahepunktid) | ⏳ | start ≤ 19.–20.12 |
+| 5 | Rocket: andmed üles, testtöö, treening (`scripts/rocket/train_v8.sbatch`) | ⏳ sbatch ✅ | käsujada allpool; Rocketi treeningkood = LOSS (md5 kontrollitud 07.12); start ≤ 19.–20.12 |
 | 6 | (jaanuar) GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | ⏳ | ei ole tähtaja osa |
+
+**Etapp 5 käsujada** (kui `data/kurrent_v8` on ehitatud ja topelt 0/0):
+```bash
+R=hpc_vutt_meelisfriedenthal@rocket.hpc.ut.ee            # üks sessioon korraga (rate limit)
+scp scripts/rocket/train_v8.sbatch $R:qwen3.5/
+# pildid: --link-dest jagab v7-ga samu faile (üles ainult uued), -L lahendab /data sümlingid
+rsync -aL --link-dest=../kurrent_v7 data/kurrent_v8/ $R:qwen3.5/data/kurrent_v8/
+ssh $R 'cd qwen3.5 && sbatch train_v8.sbatch --test'     # ~10 min: tipumälu, MAX_SEQ väljajäetud
+ssh $R 'cd qwen3.5 && sbatch train_v8.sbatch'            # ~26 h; jälgi: tail -f logs/train-v8-<id>.log
+```
+Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, mitte mudel tootmises.
 
 **Logi** (uusim üleval; iga sessioon lisab rea — mis tehti, mis jäi pooleli, järgmine samm):
 - 07.12: ulatus kokku lepitud, §3.4n loodud. Snapshot `20261207T011502Z` (`~/vutt-backups` → `/data/backups/vutt`).
