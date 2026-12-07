@@ -89,7 +89,7 @@ lk = ("<!doctype html><meta charset=utf-8><title>piste " + html.escape(a.allikas
       f"{sorted(cers)[int(.9 * len(cers))]:.1%}; kandidaate (gt_kontroll) {sum(1 for r in tul if r['liik'])}. "
       f"Mudel = tootmise v7 ({html.escape(a.nimi)}), neid lehti pole treeninud.</p>"
       f"<p><b>Küsimus:</b> kas GT vastab lehele (puuduvad read, vale järjekord, toimetaja lisandused, poolitus ¬)? "
-      f"Märgi kehvad lehed „välja"; kui allikas tervikuna ei kõlba, ütle seda.</p>"
+      f"Märgi kehvad lehed „välja“; kui allikas tervikuna ei kõlba, ütle seda.</p>"
       + (f"<p><b>Teadaolev:</b> {html.escape(a.markus)}</p>" if a.markus else "")
       + "".join(osad)
       + '<div id="kokku">Välja märgitud: <code id="nimed">—</code></div><script>'
