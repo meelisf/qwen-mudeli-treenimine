@@ -31,7 +31,8 @@ KINNITATUD = {"vutt_kasikiri", "truk_kurrendiks",
               "vutt_vennaste",          # 07.12 kasutaja: piste läbitud, jata.txt
               "fondue_de18",            # 07.12 kasutaja: piste läbitud, jata.txt 4 lk
               "read_bozen",             # 07.12 kasutaja: piste läbitud
-              "sbb_fanny"}              # 07.12 kasutaja: piste läbitud, jata.txt 1 lk
+              "sbb_fanny",              # 07.12 kasutaja: piste läbitud, jata.txt 1 lk
+              "sbb_frauen"}             # 07.12 kasutaja: piste läbitud, jata.txt 4 lk
 KVOOT = 1500                 # SEIS §3.4m p 4: ükski sari ei domineeri (uutele allikatele; v7 baasi ei kärbita)
 SEED = 3407
 KEELATUD = re.compile(r"</?(catch|cs|i|b|f|hi|ann\d*|sig|rh|fn|pb|noodid)\b")
