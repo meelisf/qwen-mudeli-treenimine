@@ -907,6 +907,7 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
   õ → ō (sedelkataloogid „pōhjal", 1984-album-academicum, Gezelius 1690, 1759-diarium `<lōpp>` 116 lk …; skaneering
   ~40 teost / ~190 lk, osa valepositiivseid). Treeningusse ei lähe (ehitaja jätab välja), aga VUTT-is vaja parandada
   (õ git-ajaloost tagasi) → eraldi ülesanne. Fanny GT ei märgi reapoolitust (`Sonnen` / `schirms`) → pistekontrolli küsimus.
+- 07.12: + FONDUE P1120152, vennaste u74ujs-4gn0nr → jata.txt (tsitaadimärgid osaliselt puudu; otsing: GT-s ≥3 märki vähem kui mudelil).
 - 07.12: FONDUE P1120111 → jata.txt (kasutaja: GT vigane — kaunistustelt prügiread, pealkiri topelt); teistel FONDUE lehtedel sarnaseid prügiridu ei leitud.
 - 07.12: **vutt_vennaste KINNITATUD** (kasutaja piste): 191 lk, holdout 17; jata.txt 6 lk (2 tsitaadimärgid + 4 piste „välja“).
 - 07.12: **jata.txt** (kasutaja otsus): reaalguse tsitaadimärgid GT-st puudu → vennaste 9ekw2j, kqu2al-006; FONDUE P1120153, P1120157. Failid `data/<allikas>/jata.txt` (/data all, MITTE gitis — allika ümberehitusel säilita!). Kuiv `--koik`: 22 720 lk, holdout 361.
