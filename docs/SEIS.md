@@ -907,6 +907,7 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
   õ → ō (sedelkataloogid „pōhjal", 1984-album-academicum, Gezelius 1690, 1759-diarium `<lōpp>` 116 lk …; skaneering
   ~40 teost / ~190 lk, osa valepositiivseid). Treeningusse ei lähe (ehitaja jätab välja), aga VUTT-is vaja parandada
   (õ git-ajaloost tagasi) → eraldi ülesanne. Fanny GT ei märgi reapoolitust (`Sonnen` / `schirms`) → pistekontrolli küsimus.
+- 07.12: **jata.txt** (kasutaja otsus): reaalguse tsitaadimärgid GT-st puudu → vennaste 9ekw2j, kqu2al-006; FONDUE P1120153, P1120157. Failid `data/<allikas>/jata.txt` (/data all, MITTE gitis — allika ümberehitusel säilita!). Kuiv `--koik`: 22 720 lk, holdout 361.
 - 07.12: **Bozen läbikriipsutus + interlineaar** (kasutaja: lk 72): Transkribuse `textStyle strikethrough` (135 kohta / 100 lk) → tekst välja; `:sõna:` eraldi real (sisestuskoht teadmata) → leht välja (16). Bozen nüüd **384 lk**, holdout 10 (2 lehte vahetus); CER mediaan 13,0 %.
 - 07.12: **Bozen veeris geomeetriast** (kasutaja küsimus lk 344): allikas regioonitüüpe ei märgi → GT-s 0 `<m>`, mudel märkis 256 lk. Nüüd põhiveerust kõrvale jääv regioon = `<m>` (304/400 lk), lühike numbriregioon üleval = `<fw>`. v7 mudeli CER mediaan 16,3 → 12,7 %; holdout sama. piste.html uuesti.
 - 07.12: vennaste sulgude reeglid + `<ann>`-pole-pildil lehed välja (vt 2d), + sama-teksti topelt välja, allikas uuesti ehitatud 197 lk; õ→ō VUTT-i viga → VUTT issue #909.
