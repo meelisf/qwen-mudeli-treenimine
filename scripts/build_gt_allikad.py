@@ -78,7 +78,7 @@ ALLIKAD = {
         jata_sulud=True, nimi=lambda x: f"{Path(x).parts[-3]}_{Path(x).stem}.jpg",
         markus="Herrnhuti Gemein-Nachrichten 1765–1807, Public Domain (github bertsky/mkn-kurrent-gt)"),
     "fondue_de18": dict(
-        glob="FONDUE-DE-MSS-18/data/*/*.xml", pilt=_kohalik("."), dok=lambda x: Path(x).parts[-2], holdout=(None, 5), esinumber_valja=True,
+        glob="FONDUE-DE-MSS-18/data/*/*.xml", pilt=_kohalik("."), dok=lambda x: Path(x).parts[-2], holdout=(None, 5), esinumber_valja=True, litt_veeris=True,
         markus="FoNDUE-DE-MSS-18, 18. saj saksa käsikirjad (HTR-United)"),
     "sbb_frauen": dict(
         glob="frauen_fokus/ms_PAGE/*/[0-9]*.xml", url=_sbb_url, dok=lambda x: Path(x).parts[-2], holdout=(None, 10),
@@ -198,6 +198,33 @@ def _veeris_geomeetriast(regs, root):
     return out
 
 
+_LITT = r"[Ll]itt\.? ?[A-Z]\.?"
+
+
+def litt_veerisele(read):
+    """FONDUE: kirjade viitetäht „litt. D.“ on pildil VEERISEL, GT-s tavarida või põhireaga kokku sulanud (ALTO-s
+    sõnade asukohta pole). Kasutaja leid 07.12 (lk 130, 150). Üksik rida → <m>; rea algus, kui rida algab põhiveerust
+    vasakul; rea lõpp (parem veeris) → eraldi <m> sama rea ette. Tekstisisene „Sub litt. A.“ jääb."""
+    pohi = sorted(r[2] for r in read if r[0] == "t")
+    if not pohi:
+        return read
+    med = pohi[len(pohi) // 2]
+    out = []
+    for liik, y, x, h, t in read:
+        if liik != "t":
+            out.append((liik, y, x, h, t)); continue
+        if re.fullmatch(_LITT, t):
+            out.append(("m", y, x, h, t)); continue
+        m = re.fullmatch(rf"({_LITT})\s+(.+)", t)
+        if m and x < med - 120:
+            out += [("m", y, x, h, m.group(1)), ("t", y, x, h, m.group(2))]; continue
+        m = re.fullmatch(rf"(.+?)\s+({_LITT})¬?", t)
+        if m and not re.search(r"(?i)\bsub$", m.group(1)):
+            out += [("m", y, x, h, m.group(2)), ("t", y, x, h, m.group(1))]; continue
+        out.append((liik, y, x, h, t))
+    return out
+
+
 def loe_alto(s):
     r = ET.fromstring(s.encode("utf-8"))
     sildid = {t.get("ID"): t.get("LABEL") for t in _kids(r, "OtherTag")}
@@ -291,6 +318,8 @@ def ehita(nimi, kuiv):
             # FONDUE: esimene „rida“ on number, mida pildil POLE (P1120150 „11“, P1120167 „2“; kasutaja leid 07.12)
             # — muidu teeks v8 fw_kuju sellest <fw> ja õpetaks olematut lehenumbrit
             read = read[1:]; stat["esimene numbririda maha (pildil pole)"] += 1
+        if cfg.get("litt_veeris"):
+            read = litt_veerisele(read)
         t = kokku(read)
         if not t.strip():
             stat["välja: GT-ta leht"] += 1; continue
