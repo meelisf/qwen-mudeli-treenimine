@@ -131,6 +131,8 @@ def loe_page(s, geom_veeris=False):
     ro = [x.get("regionRef") for x in _kids(r, "RegionRefIndexed")]
     jrk = [x for x in ro if x in regs] + [x for x in regs if x not in ro]
     geo = _veeris_geomeetriast(regs, r) if geom_veeris else {}
+    pg = [e for e in r.iter() if _ln(e) == "Page"]
+    kõrgus = int(pg[0].get("imageHeight") or 0) if pg else 0
     out = []
     for rid in jrk:
         g = regs[rid]
@@ -141,6 +143,12 @@ def loe_page(s, geom_veeris=False):
             t = re.sub(r"\s+", " ", _kriipsuta_valja((u[0].text or "") if u else "", tl.get("custom"))).strip()
             if liik == "t" and rid in geo:
                 liik = geo[rid]
+            if geom_veeris and re.fullmatch(r"<?\d{1,4}\.?>?", t.strip()):
+                # Bozen: lehenumber = üksik numbririda lehe ülemises 15 %-s, regioonist sõltumata (veeriseveerus,
+                # hilisemas lugemisjärjekorras; „<16>“ — kasutaja leid 07.12, lk 393)
+                co = [c for c in tl if _ln(c) == "Coords"]
+                if _xy(co[0].get("points") if co else "")[0] < 0.15 * kõrgus:
+                    liik, t = "fw", t.strip().strip("<>")
             if not t or liik is None:
                 continue
             co = [c for c in tl if _ln(c) == "Coords"]
