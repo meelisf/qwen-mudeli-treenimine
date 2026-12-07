@@ -86,7 +86,8 @@ ALLIKAD = {
         markus="Frauen* im Fokus (SBB), CC0, zenodo 11038498"),
     "sbb_fanny": dict(
         glob="fanny_wilhelm/*/[Pp][Aa][Gg][Ee]/[0-9]*.xml", url=_sbb_url, dok=lambda x: Path(x).parts[-3],
-        holdout=(None, 10), toimetaja=True, nimi=lambda x: f"fanny_{Path(x).parts[-3]}_{Path(x).stem}.jpg",
+        holdout=(None, 10), toimetaja=True, poore_valja=True, fw_ylal="koik",   # kirja nr üleval/all/küljel (kasutaja 07.12)
+        nimi=lambda x: f"fanny_{Path(x).parts[-3]}_{Path(x).stem}.jpg",
         markus="Fanny Mendelssohn → Wilhelm Hensel kirjad (SBB), CC BY 4.0, zenodo 15223355"),
 }
 
@@ -124,7 +125,7 @@ def _xy(points):
     return min(ys), min(q[0] for q in p), max(ys) - min(ys)
 
 
-def loe_page(s, geom_veeris=False):
+def loe_page(s, geom_veeris=False, fw_ylal=False):
     """→ [(liik, y, x, h, tekst)] lugemisjärjekorras. geom_veeris: regioonitüübita allikas (Bozen) → veeris geomeetriast."""
     r = ET.fromstring(s.encode("utf-8"))
     regs = {g.get("id"): g for g in _kids(r, "TextRegion")}
@@ -143,12 +144,12 @@ def loe_page(s, geom_veeris=False):
             t = re.sub(r"\s+", " ", _kriipsuta_valja((u[0].text or "") if u else "", tl.get("custom"))).strip()
             if liik == "t" and rid in geo:
                 liik = geo[rid]
-            if geom_veeris and re.fullmatch(r"<?\d{1,4}\.?>?", t.strip()):
+            if (geom_veeris or fw_ylal) and re.fullmatch(r"[<\[]?\d{1,4}\.?[>\]]?", t.strip()):
                 # Bozen: lehenumber = üksik numbririda lehe ülemises 15 %-s, regioonist sõltumata (veeriseveerus,
                 # hilisemas lugemisjärjekorras; „<16>“ — kasutaja leid 07.12, lk 393)
                 co = [c for c in tl if _ln(c) == "Coords"]
-                if _xy(co[0].get("points") if co else "")[0] < 0.15 * kõrgus:
-                    liik, t = "fw", t.strip().strip("<>")
+                if fw_ylal == "koik" or _xy(co[0].get("points") if co else "")[0] < 0.15 * kõrgus:
+                    liik, t = "fw", t.strip().strip("<>[]")
             if not t or liik is None:
                 continue
             co = [c for c in tl if _ln(c) == "Coords"]
@@ -231,6 +232,21 @@ def litt_veerisele(read):
             out += [("m", y, x, h, m.group(2)), ("t", y, x, h, m.group(1))]; continue
         out.append((liik, y, x, h, t))
     return out
+
+
+def pooratud_read(s):
+    """Ridade arv, mille baasjoon on püsti (|dy| > |dx|) või tagurpidi (dx < 0) — 90°/180° pööratud tekst."""
+    r = ET.fromstring(s.encode("utf-8"))
+    n = 0
+    for tl in _kids(r, "TextLine"):
+        bl = [c for c in tl if _ln(c) == "Baseline"]
+        if not bl:
+            continue
+        p = [tuple(int(float(v)) for v in q.split(",")) for q in (bl[0].get("points") or "").split() if "," in q]
+        if len(p) >= 2:
+            dx, dy = p[-1][0] - p[0][0], p[-1][1] - p[0][1]
+            n += abs(dy) > abs(dx) or dx < 0
+    return n
 
 
 def loe_alto(s):
@@ -318,7 +334,11 @@ def ehita(nimi, kuiv):
         s = open(x, encoding="utf-8").read()
         if cfg.get("jata_sulud") and "〚" in s:
             stat["välja: 〚〛 toimetaja märgend"] += 1; continue
-        read = loe_alto(s) if re.search(r"<(?:\w+:)?alto\b", s[:3000], re.I) else loe_page(s, cfg.get("geom_veeris", False))
+        read = loe_alto(s) if re.search(r"<(?:\w+:)?alto\b", s[:3000], re.I) else loe_page(s, cfg.get("geom_veeris", False), cfg.get("fw_ylal", False))
+        if cfg.get("poore_valja") and pooratud_read(s):
+            # Fanny: ümbrikud/aadressiväljad ja külje peale kirjutatud järelsõnad (baasjoon püsti või tagurpidi) —
+            # pööratud tekst segab lugemisjärjekorda ja mudel loeb seda halvasti (kasutaja 07.12) → leht välja
+            stat["välja: pööratud tekst (ümbrik/külgkiri)"] += 1; continue
         if cfg.get("geom_veeris") and any(re.fullmatch(r":\S+:", r[4]) for r in read):
             # Bozen: interlineaarne lisandus eraldi reana „:soll:“, sisestuskoht teadmata → <add> kohta ei saa → leht välja
             stat["välja: interlineaar :sõna: eraldi real"] += 1; continue
