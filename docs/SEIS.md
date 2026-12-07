@@ -869,8 +869,8 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 |---|---|---|---|
 | 1 | Ühine teisendusmoodul (`scripts/kurrent_kuju.py`) + testid; v7 ehitajad kasutavad seda | ✅ 07.12 | 3 `kurrendi_kuju` koopiat + `fw_kuju` → moodul; v7 `--kuiv` identne enne/pärast; reeglid `gt-stiil.md` „Teostus" |
 | 2a | `vutt_kasikiri` ehitaja (`scripts/build_vutt_kasikiri.py`) | ✅ 07.12 | **102 lk / 33 teost** (24 tühja lehte), snapshot 07.12; välja oma allikaga teosed (kantiana/klinger/vasar) + kogu `rahvusarhiiv-gt`; ADR 0077 trüki poolitusväravat EI rakendata (viskaks 52 käsikirjalehte); holdout puudub |
-| 2b | Trükilehed käsikirjamudelile (`truk_vutt`, §3.4l) | 🔄 | ~1 000 lk `data/vutt`-ist, trüki holdout 20 lk välja |
-| 2c | Üldine PAGE/ALTO ehitaja → Bozen, mkn, FONDUE, Frauen, Fanny | ⏳ | `gt_read.py` alus; toimetaja märkused välja (`gt-stiil.md` p 5), Bozen `ū`→`u` (p 4) |
+| 2b | Trükilehed käsikirjamudelile (`scripts/build_truk_kurrendiks.py`, allikas `truk_vutt`) | ✅ 07.12 | **1 000 lk**: fraktuur 160 (kõik), antiikva 821 (≤7/teos, 153 teost), holdout 19 (trüki holdout; 1 kukkus kreeka/noodi filtrist); noodid 10 + kreeka 5 välja. ⚠ 140/160 fraktuurilehest = `1644-becker-linteum` (plaan: kõik fraktuurilehed) — kasutaja võib lae panna |
+| 2c | Üldine PAGE/ALTO ehitaja → Bozen, mkn, FONDUE, Frauen, Fanny | 🔄 | `gt_read.py` alus; toimetaja märkused välja (`gt-stiil.md` p 5), Bozen `ū`→`u` (p 4) |
 | 3 | Pistekontroll iga uue allika kohta (20–40 lk, `piste.html`) | ⏳ 👤 | kasutaja vaatab; **sihtaeg 12.–16.12** |
 | 4 | `build_kurrent_v8.py`: kvooditabel, kuivehitus, topelt 0/0, holdout | ⏳ | v7 ehitaja mall |
 | 5 | Rocket: andmed üles, testtöö, treening (`train_v8.sbatch`, vahepunktid) | ⏳ | start ≤ 19.–20.12 |
@@ -884,6 +884,8 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
   V7 (täitekriips ainult andmetes). `yhtlusta` v7 peal: 1 669 rea lõpu kriipsu → —, ſ/olemeid 0. Järgmine: 2a.
 - 07.12: **etapp 2a tehtud.** `data/vutt_kasikiri` (sümlink → `/data/datasets/vutt_kasikiri`, rida `.git/info/exclude`-is)
   102 lk: EMIL sedelkataloog ~75, seminaritööd, Gustaviana/Carolina protokollid. Järgmine: 2b trükilehed.
+- 07.12: **etapp 2b tehtud.** `data/truk_kurrendiks` (→ `/data/datasets/truk_kurrendiks`) 1 000 lk, lähe `data/vutt`
+  (02.11 snapshot, muutmata). Pildid hardlink. Järgmine: 2c PAGE/ALTO ehitaja.
 
 ### 3.5 Retsept, kui vaja korrata
 
