@@ -867,8 +867,8 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 
 | # | Etapp | Olek | Kus / märkus |
 |---|---|---|---|
-| 1 | Ühine teisendusmoodul (`scripts/kurrent_kuju.py`) + testid; v7 ehitajad kasutavad seda | 🔄 | asendab 3 `kurrendi_kuju` koopiat + `fw_kuju`; reeglid `gt-stiil.md` |
-| 2a | `vutt_kasikiri` ehitaja | ⏳ | snapshot 07.12: 634 Valmis käsikirjalehte, neist enamus oma allikaga teostest → uusi ~100; ADR 0077 trüki poolitusvärav EI kehti käsikirjale (viskaks 52 lehte, ka Morgensterni) |
+| 1 | Ühine teisendusmoodul (`scripts/kurrent_kuju.py`) + testid; v7 ehitajad kasutavad seda | ✅ 07.12 | 3 `kurrendi_kuju` koopiat + `fw_kuju` → moodul; v7 `--kuiv` identne enne/pärast; reeglid `gt-stiil.md` „Teostus" |
+| 2a | `vutt_kasikiri` ehitaja | 🔄 | snapshot 07.12: 634 Valmis käsikirjalehte, neist enamus oma allikaga teostest → uusi ~100; ADR 0077 trüki poolitusvärav EI kehti käsikirjale (viskaks 52 lehte, ka Morgensterni) |
 | 2b | Trükilehed käsikirjamudelile (`truk_vutt`, §3.4l) | ⏳ | ~1 000 lk `data/vutt`-ist, trüki holdout 20 lk välja |
 | 2c | Üldine PAGE/ALTO ehitaja → Bozen, mkn, FONDUE, Frauen, Fanny | ⏳ | `gt_read.py` alus; toimetaja märkused välja (`gt-stiil.md` p 5), Bozen `ū`→`u` (p 4) |
 | 3 | Pistekontroll iga uue allika kohta (20–40 lk, `piste.html`) | ⏳ 👤 | kasutaja vaatab; **sihtaeg 12.–16.12** |
@@ -879,6 +879,9 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 **Logi** (uusim üleval; iga sessioon lisab rea — mis tehti, mis jäi pooleli, järgmine samm):
 - 07.12: ulatus kokku lepitud, §3.4n loodud. Snapshot `20261207T011502Z` (`~/vutt-backups` → `/data/backups/vutt`).
   Järgmine: etapp 1.
+- 07.12: **etapp 1 tehtud.** `kurrent_kuju.py` (yhtlusta, u_kaar, toimetaja_valja, vutt_kurrendiks, fw_kuju) +
+  9 testi; aa_kant/vasar/rieger ehitajad + build_kurrent_v7 impordivad sealt (v7 kuiv identne). Otsus: juhis jääb
+  V7 (täitekriips ainult andmetes). `yhtlusta` v7 peal: 1 669 rea lõpu kriipsu → —, ſ/olemeid 0. Järgmine: 2a.
 
 ### 3.5 Retsept, kui vaja korrata
 

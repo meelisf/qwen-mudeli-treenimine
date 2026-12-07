@@ -18,6 +18,8 @@ import csv, os, re, subprocess, sys
 from collections import Counter
 from pathlib import Path
 csv.field_size_limit(10**9)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kurrent_kuju import fw_kuju   # noqa: E402  lehenumbri reegel elab ühises moodulis (v8, 07.12)
 
 BASE = Path("data/kurrent_v6")
 NEW = Path("data/kurrent_v7")
@@ -30,45 +32,6 @@ KEELATUD = re.compile(r"</?(catch|cs|i|b|f|hi|ann\d*)\b")
 # Allikad, kus <fw> otsustati ehitaja geomeetriast (ka „pole lehenumbrit"); tekstireegel neid ei puutu —
 # kärped on üksiklehed, spreadi-haru teeks protokolli numbritest (6. … 7.) <fw>-i (ra_et, 24.11)
 FW_GEOMEETRIA = {"ra_et"}
-FW_NR = re.compile(r"[-–—\s]*(\d{1,4})[.,]?[-–—\s]*")
-
-
-def _nr(rida):
-    """Ainult numbrist koosneva rea (ka <m>-is) number; aastaarv 1600–1999 ei ole lehenumber."""
-    m = FW_NR.fullmatch(re.sub(r"</?m>", "", rida.strip()))
-    if not m or (len(m.group(1)) == 4 and 1600 <= int(m.group(1)) <= 1999):
-        return None
-    return int(m.group(1))
-
-
-def fw_kuju(t):
-    """Lehenumber → <fw>…</fw> (tekstipõhine, geomeetriat v6-s enam ei ole). → (uus tekst, teisendatud ridu).
-
-    Lehe esimene numbririda (esimesel real või teisel, kui esimene on <m>) on lehenumber, v.a kui hiljem on
-    ka N+1 JA N+2 eraldi real — siis on see lõigu-/tunnistajanumber (aaeb, hanse: „33 / 34 / 35"; v6-s 32 lk).
-    Spread (kaks lehekülge pildil, bergskollegium 430 … 431): parema lehe N+1 täpselt üks kord → samuti <fw>.
-    Mõõdetud 24.11 (v6 + VUTT-allikad): fw 1 750, + spreadi parem 1 233, nummerdus 32. Pildivalim 16 lehest
-    14 õiged; teadaolev viga: üksik tunnistaja-/lõigunumber lehe alguses (aaeb „10"), kui järgmisi samal lehel pole."""
-    if "<fw>" in t:
-        return t, 0
-    L = t.split("\n")
-    k = None
-    for i, l in enumerate(L[:2]):
-        if _nr(l) is not None:
-            k = i; break
-        if not l.strip().startswith("<m>"):
-            break
-    if k is None:
-        return t, 0
-    n = _nr(L[k]); rest = [_nr(l) for l in L[k + 1:]]
-    if n + 1 in rest and n + 2 in rest:
-        return t, 0
-    sihid = [k] + ([k + 1 + rest.index(n + 1)] if rest.count(n + 1) == 1 else [])
-    for i in sihid:
-        L[i] = f"<fw>{re.sub(r'</?m>', '', L[i]).strip()}</fw>"
-    if k:                                    # juhise järgi lehe esimeseks reaks (eespool olnud <m> järele)
-        L.insert(0, L.pop(k))
-    return "\n".join(L), len(sihid)
 KUIV = "--kuiv" in sys.argv
 for i, a in enumerate(sys.argv):
     if a == "--lisa":

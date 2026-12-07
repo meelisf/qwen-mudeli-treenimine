@@ -15,6 +15,7 @@ Parroti holdout (parrot/gt/holdout.txt, 3 kirja) jääb holdoutiks.
 import csv, glob, json, os, re, shutil, sys
 sys.path.insert(0, "scripts")
 from convert_marginalia import clean_markup
+from kurrent_kuju import vutt_kurrendiks as kurrendi_kuju   # noqa: E402  ühine teisendus (v8, 07.12)
 
 ALLIKAS = "klinger_vutt"
 HOLDOUT_KIRJAD = {"CLII", "CXC", "CXCVIII", "CXXXI", "CXXXVIII"}
@@ -25,12 +26,6 @@ HOLDOUT_LEHED = {l.strip().replace("parrot_", "")[:-4] for l in open(os.path.joi
 VALJA = os.path.join(SIIN, "klinger_gt_vutt")
 
 
-def kurrendi_kuju(t):
-    """VUTT → kurrendi GT: clean_markup teeb ¬ → - (trükipoole reegel) — ¬ kaitstakse;
-    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <catch> maha, <fw> jääb (v7 juhis p 8, 24.11)."""
-    t = clean_markup(t.replace("¬", "\ue000")).replace("\ue000", "¬")
-    t = re.sub(r"[⸗=]$", "¬", t, flags=re.M)
-    return re.sub(r"</?catch>", "", t)
 
 def kirjad():
     """Lehe kiri: joondus (671arc + t9zd42) → ülevaatuse partii → vastavus.txt (ainult 671arc/ffqg7z)."""

@@ -14,6 +14,7 @@ from pathlib import Path
 SIIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(SIIN.parents[1] / "scripts"))
 from convert_marginalia import clean_markup   # noqa: E402
+from kurrent_kuju import vutt_kurrendiks as kurrendi_kuju   # noqa: E402  ühine teisendus (v8, 07.12)
 
 ALLIKAS = "vasar_jbc88t"
 VALJA = SIIN / "gt"
@@ -21,12 +22,6 @@ VALJA_JATTA = {"003"}   # tühi leht, juba vutt_horedad
 
 
 
-def kurrendi_kuju(t):
-    """VUTT → kurrendi GT: clean_markup teeb ¬ → - (trükipoole reegel) — ¬ kaitstakse;
-    rea lõpu ⸗/= → ¬ (KURRENT_INSTRUCTION p 3, nagu build_kurrent_v5); <catch> maha, <fw> jääb (v7 juhis p 8, 24.11)."""
-    t = clean_markup(t.replace("¬", "\ue000")).replace("\ue000", "¬")
-    t = re.sub(r"[⸗=]$", "¬", t, flags=re.M)
-    return re.sub(r"</?catch>", "", t)
 
 def main():
     (VALJA / "images").mkdir(parents=True, exist_ok=True)

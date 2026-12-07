@@ -24,10 +24,19 @@ Hindamine (`eval_kurrent.py`) loeb samaväärseks ainult selle, mida treening-GT
 
 ## Järgmine ring (v8) — ühtlustada
 
+**Teostus (07.12.2026):** kõik reeglid elavad ÜHES moodulis `scripts/kurrent_kuju.py` (testid
+`scripts/test_kurrent_kuju.py`): `yhtlusta` (kõigile ridadele, ka v7 baasile: ſ → s, rea lõpu täitekriips → —,
+HTML-olemid, rea lõpu tühik), `u_kaar` (ainult u-kaart märkivad allikad), `toimetaja_valja` (editsiooniallikad),
+`vutt_kurrendiks` (VUTT-i eksport), `fw_kuju` (lehenumber). Uus reegel → sinna + test, mitte ehitajasse.
+**Juhis jääb v8-s `KURRENT_INSTRUCTION_V7`** (otsus 07.12, tähtaeg): täitekriipsust juhis ei räägi → vastuolu ei ole;
+juhise lause lisada alles koos järgmise juhisemuutusega (teenus + reocr + eval korraga).
+
 1. **Rea lõpu täitekriips** (kirjutaja tõmbas rea lõppu kriipsu, eraldi märk sõna järel): v7 GT-s segamini —
    ra_et `-` 462 / `_` 3 / `–` 2; v6 jt `–` 802 / `-` 274 / `—` 99 / `_` 50 / `=` 25; Klinger `—` 25; Kantiana `-` 24.
    **Otsus (kasutaja 24.11): `—`** (kasutaja ühtlustas ra_et holdouti VUTT-is `—`-ks). Teisendus kõigis allikates
-   ehitusel + juhisesse lause. Kuni seda pole: `eval_kurrent.taitekriips` loeb `- – — _ = ~` rea lõpus samaväärseks.
+   ehitusel (`yhtlusta`, v8). Mõõdetud v7 peal 07.12: 1 669 rida / 1 100 lehte (dta_kosmos 401, xix_read_1850_99 221,
+   ra_et 193 …). NB: ka rea lõpu **mõttekriips** („Die Eisenbahn –") saab `—` — tahtlik, eristada pildita ei saa.
+   `eval_kurrent.taitekriips` loeb `- – — _ = ~` rea lõpus endiselt samaväärseks (vanad mudelid).
 2. **Kõik VUTT-i Valmis käsikirjalehed** üldise allikana `vutt_kasikiri` (vt SEIS §3.4m p 5a).
 3. **ra_et holdout VUTT-ist** (kogu `rahvusarhiiv-gt`, töökollektsioon `ws_66glk8`; üliõpilane parandab, Valmis
    → GT; vastavus `data/ra_et_v7/vutt_olek.json`). Üliõpilase/kasutaja leitud tavad → siia tabelisse.
