@@ -868,8 +868,8 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 | # | Etapp | Olek | Kus / märkus |
 |---|---|---|---|
 | 1 | Ühine teisendusmoodul (`scripts/kurrent_kuju.py`) + testid; v7 ehitajad kasutavad seda | ✅ 07.12 | 3 `kurrendi_kuju` koopiat + `fw_kuju` → moodul; v7 `--kuiv` identne enne/pärast; reeglid `gt-stiil.md` „Teostus" |
-| 2a | `vutt_kasikiri` ehitaja | 🔄 | snapshot 07.12: 634 Valmis käsikirjalehte, neist enamus oma allikaga teostest → uusi ~100; ADR 0077 trüki poolitusvärav EI kehti käsikirjale (viskaks 52 lehte, ka Morgensterni) |
-| 2b | Trükilehed käsikirjamudelile (`truk_vutt`, §3.4l) | ⏳ | ~1 000 lk `data/vutt`-ist, trüki holdout 20 lk välja |
+| 2a | `vutt_kasikiri` ehitaja (`scripts/build_vutt_kasikiri.py`) | ✅ 07.12 | **102 lk / 33 teost** (24 tühja lehte), snapshot 07.12; välja oma allikaga teosed (kantiana/klinger/vasar) + kogu `rahvusarhiiv-gt`; ADR 0077 trüki poolitusväravat EI rakendata (viskaks 52 käsikirjalehte); holdout puudub |
+| 2b | Trükilehed käsikirjamudelile (`truk_vutt`, §3.4l) | 🔄 | ~1 000 lk `data/vutt`-ist, trüki holdout 20 lk välja |
 | 2c | Üldine PAGE/ALTO ehitaja → Bozen, mkn, FONDUE, Frauen, Fanny | ⏳ | `gt_read.py` alus; toimetaja märkused välja (`gt-stiil.md` p 5), Bozen `ū`→`u` (p 4) |
 | 3 | Pistekontroll iga uue allika kohta (20–40 lk, `piste.html`) | ⏳ 👤 | kasutaja vaatab; **sihtaeg 12.–16.12** |
 | 4 | `build_kurrent_v8.py`: kvooditabel, kuivehitus, topelt 0/0, holdout | ⏳ | v7 ehitaja mall |
@@ -882,6 +882,8 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 - 07.12: **etapp 1 tehtud.** `kurrent_kuju.py` (yhtlusta, u_kaar, toimetaja_valja, vutt_kurrendiks, fw_kuju) +
   9 testi; aa_kant/vasar/rieger ehitajad + build_kurrent_v7 impordivad sealt (v7 kuiv identne). Otsus: juhis jääb
   V7 (täitekriips ainult andmetes). `yhtlusta` v7 peal: 1 669 rea lõpu kriipsu → —, ſ/olemeid 0. Järgmine: 2a.
+- 07.12: **etapp 2a tehtud.** `data/vutt_kasikiri` (sümlink → `/data/datasets/vutt_kasikiri`, rida `.git/info/exclude`-is)
+  102 lk: EMIL sedelkataloog ~75, seminaritööd, Gustaviana/Carolina protokollid. Järgmine: 2b trükilehed.
 
 ### 3.5 Retsept, kui vaja korrata
 
