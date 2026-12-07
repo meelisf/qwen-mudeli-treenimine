@@ -115,6 +115,7 @@ def margendid_maha(t, stat):
 def main():
     stat, valja, margst, makr = Counter(), Counter(), Counter(), Counter()
     read = []
+    nahtud_tekstid = {}
     for w in sorted(p for p in RAW.iterdir() if p.is_dir() and not p.name.startswith((".", "_")) and p.name != "config"):
         m = meta(w)
         if not m or not on_kasikiri(m):
@@ -173,6 +174,12 @@ def main():
                 if not t:
                     stat["tühi pärast teisendust"] += 1; continue
             nimi = f"{re.sub(r'[^0-9A-Za-z_-]', '_', w.name)[:60]}__{jpg.name}"
+            # sama leht kahe eri fotona (kkrxpe lk 4/5, märkus „sama, mis lk 5“) → üks; muidu holdout↔treening leke
+            votit = re.sub(r"\s+", " ", t).strip()
+            if t != EMPTY_PAGE_MARKER and votit in nahtud_tekstid:
+                stat["välja: sama tekst teisel lehel"] += 1
+                print(f"  välja (sama tekst kui {nahtud_tekstid[votit]}): {w.name}/{j.stem}"); continue
+            nahtud_tekstid[votit] = j.stem
             read.append((jpg, nimi, t, w.name))
             stat["lehti"] += 1
     teosed = Counter(r[3] for r in read)
