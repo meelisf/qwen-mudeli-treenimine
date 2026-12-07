@@ -8,10 +8,10 @@ Tööjaotus: **`SPIKKER.md` = kuidas asju käivitada.** **See fail = mida me
 teame ja mis seisus oleme.** Lõpetatud uurimused: `docs/arhiiv/` — neid ei
 uuendata ja osa järeldusi seal EI KEHTI.
 
-Viimati uuendatud: **03.12.2026** (§2.8 resolutsioonisond + merger treenimata); enne 24.11 (korrastus: §3.4i–m, §3.5, §5, §6; Herrnhuti test §3.4m p 0)
+Viimati uuendatud: **07.12.2026** (§3.4n kitsas v8 — tööseis); enne 03.12 (§2.8 resolutsioonisond + merger treenimata)
 
-**Praegu (24.11):** tootmises käsikiri v5 `kurrent-20261013` (§1). **v7 treening käib** Rocketis (töö 3914228,
-lõpp ~25.11 lõuna; andmestik §3.4k). Järgmine: v7 hindamine ja **v8 tööjärjekord §3.4m**. Abidokumendid:
+**Praegu (07.12):** tootmises käsikiri **v7** `kurrent-20261124` (alates 25.11, §3.4k). Käsil **kitsas v8 — §3.4n**
+(tähtaeg: treening Rocketis jooksnud enne 24.12, aasta arve; tootmine võib jääda jaanuari). Abidokumendid:
 `docs/allikad-register.tsv` (kõik vaadatud välisallikad + olek, v8 kandidaadid ⭐), `docs/gt-stiil.md` (GT tavad —
 mis on lukus, mis v8-s ühtlustada). Neid SIIN ei korrata, ainult viidatakse.
 
@@ -777,7 +777,7 @@ vallakohtu vormilehed (`data/vallakohus/piloot/`) + paar käsitsi märkustega tr
 trükised (trükis) lähevad endiselt trükimudelile — lahendus = lehe/osa tasemel „trükis + käsikiri" märge
 (VUTT issue **#552**, arutatud, teostamata) või re-OCR käsitsi valitud mudeliga.
 
-### 3.4m v8 tööjärjekord (kasutaja 24.11.2026; aega on — korda teha)
+### 3.4m v8 tööjärjekord (kasutaja 24.11.2026) — täisplaan; praegu tehakse kitsas osa §3.4n
 
 **Fookus:** 16.–19. saj **ladina, saksa, rootsi, eesti**; **prantsuse** veidi (Kanti kirjad, valgustusaja Tartu
 ülikooli kirjavahetus). Ükski üksik sari ei tohi domineerida → kvoodid sarja kohta. Maht ~35 000 lk on mudelile
@@ -848,6 +848,37 @@ on alati vigu (osaline GT, vale rea järjekord, kirjavead, toimetaja lisandused)
 - **mkn Herrnhut** (`raw_xml/mkn-kurrent-gt`): GT-s on vigu, kuigi registri pistekontroll näitas CER 1–5 % — 24.11
   20 lk testis lk GN_1771_4 553: „Jich" pro „dich", „8 Brüder" pro „o Bruder", „Jedem" pro „Indem", luuletuse
   viimane rida vales kohas. Tavad erinevad (I/J, ⸗ sõna sees, ‘, jooksev päis „No: X. Der Gem. …" GT-s) → teisendus.
+
+### 3.4n Kitsas v8 — TÖÖSEIS (alates 07.12.2026; uuenda iga etapi järel)
+
+**Miks kitsas:** treening peab Rocketis jooksma **enne 24.12.2026** (aasta arve; kasutaja 07.12). Tootmisse viimine
+ja täishindamine võivad jääda jaanuari. Ajakava tagantpoolt: treening ~30 h + järjekord → **viimane ohutu start
+19.–20.12**; andmestik + kasutaja pistekontrollid enne seda. Kui midagi venib, **kärbi ulatust, mitte tähtaega**.
+§3.4m on täisplaan; siin on see, mis sellest PRAEGU tehakse.
+
+**Ulatus (kasutaja 07.12):** v7 andmestik (19 987 lk) + `vutt_kasikiri` + trükilehed (§3.4l) + READ Bozen +
+mkn Herrnhut (GN_1771_4_GN_A_158, GN_1806_4_GN_A_354 = holdout, mitte treening) + väikesed saksa (FONDUE-DE-MSS-18,
+Frauen* im Fokus, Fanny — kui pistekontroll lubab). Hinnang ~24–26k lk.
+**Välja (→ v9):** Escher, Humboldt, Nägeli (editsioonipõhised), prantsuse, Leopold I, lassberg, Soome kohtud;
+Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainult kasutaja kontrolli järel (muidu v7 oma).
+**Retsept:** v7 muutmata (piloodid A/B/C 03.12, §3.4m p 0d) — merger ja Base ei tule.
+
+**Etapid ja olek** (✅ tehtud · 🔄 käsil · ⏳ ootel · 👤 vajab kasutajat):
+
+| # | Etapp | Olek | Kus / märkus |
+|---|---|---|---|
+| 1 | Ühine teisendusmoodul (`scripts/kurrent_kuju.py`) + testid; v7 ehitajad kasutavad seda | 🔄 | asendab 3 `kurrendi_kuju` koopiat + `fw_kuju`; reeglid `gt-stiil.md` |
+| 2a | `vutt_kasikiri` ehitaja | ⏳ | snapshot 07.12: 634 Valmis käsikirjalehte, neist enamus oma allikaga teostest → uusi ~100; ADR 0077 trüki poolitusvärav EI kehti käsikirjale (viskaks 52 lehte, ka Morgensterni) |
+| 2b | Trükilehed käsikirjamudelile (`truk_vutt`, §3.4l) | ⏳ | ~1 000 lk `data/vutt`-ist, trüki holdout 20 lk välja |
+| 2c | Üldine PAGE/ALTO ehitaja → Bozen, mkn, FONDUE, Frauen, Fanny | ⏳ | `gt_read.py` alus; toimetaja märkused välja (`gt-stiil.md` p 5), Bozen `ū`→`u` (p 4) |
+| 3 | Pistekontroll iga uue allika kohta (20–40 lk, `piste.html`) | ⏳ 👤 | kasutaja vaatab; **sihtaeg 12.–16.12** |
+| 4 | `build_kurrent_v8.py`: kvooditabel, kuivehitus, topelt 0/0, holdout | ⏳ | v7 ehitaja mall |
+| 5 | Rocket: andmed üles, testtöö, treening (`train_v8.sbatch`, vahepunktid) | ⏳ | start ≤ 19.–20.12 |
+| 6 | (jaanuar) GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | ⏳ | ei ole tähtaja osa |
+
+**Logi** (uusim üleval; iga sessioon lisab rea — mis tehti, mis jäi pooleli, järgmine samm):
+- 07.12: ulatus kokku lepitud, §3.4n loodud. Snapshot `20261207T011502Z` (`~/vutt-backups` → `/data/backups/vutt`).
+  Järgmine: etapp 1.
 
 ### 3.5 Retsept, kui vaja korrata
 
