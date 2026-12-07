@@ -46,15 +46,18 @@ from PIL import Image as PILImage
 sys.path.insert(0, str(Path(__file__).parent))
 from imaging import fit_to_grid
 from loop_detect import is_looped
-from prompt import KURRENT_INSTRUCTION
+from prompt import KURRENT_INSTRUCTION, KURRENT_INSTRUCTION_V7
 from textmetrics import cer, normaliseeri, strip_output
 
 csv.field_size_limit(10 ** 7)
 
-DATA_CSV     = Path("data/kurrent/metadata.csv")
-DATA_IMAGES  = Path("data/kurrent/images")
-HOLDOUT_PATH = Path("data/kurrent/holdout.txt")
-OUT_ROOT     = Path("data/kurrent/gt_kontroll")
+# v8 (07.12.2026): --data-dir suunab suvalisele allikakaustale (metadata.csv + images/ + holdout.txt);
+# väljund <data-dir>/gt_kontroll/<nimi>/. Vaikimisi nagu varem (data/kurrent).
+_DD = Path(sys.argv[sys.argv.index("--data-dir") + 1]) if "--data-dir" in sys.argv else Path("data/kurrent")
+DATA_CSV     = _DD / "metadata.csv"
+DATA_IMAGES  = _DD / "images"
+HOLDOUT_PATH = _DD / "holdout.txt"
+OUT_ROOT     = _DD / "gt_kontroll"
 
 MAX_NEW_TOKENS = 4096
 # Nii palju järjestikuseid päringuvigu = server on maas; öösel ei tohi skript
@@ -71,6 +74,10 @@ ap.add_argument("--lavi", type=float, default=0.10,
 ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--aruanne", action="store_true")
 ap.add_argument("--naita")
+ap.add_argument("--data-dir", default="data/kurrent", help="allikakaust (loetakse ülal sys.argv-st)")
+ap.add_argument("--prompt", choices=["kurrent", "kurrent_v7"], default="kurrent",
+                help="kurrent_v7 = tootmise v7 mudel (kurrent-20261124, alates 25.11)")
+ap.add_argument("--ka-holdout", action="store_true", help="ka holdout-lehed (uue allika GT kontroll)")
 args = ap.parse_args()
 
 out_dir = OUT_ROOT / args.nimi
@@ -93,7 +100,7 @@ with open(DATA_CSV, encoding="utf-8", newline="") as f:
     for row in csv.DictReader(f):
         nimi = Path(row["failinimi"]).name
         gt = (row.get("transkriptsioon") or "").strip()
-        if not gt or nimi in holdout:
+        if not gt or (nimi in holdout and not args.ka_holdout):
             continue
         if not (DATA_IMAGES / nimi).exists():
             puuduvad += 1
@@ -268,7 +275,7 @@ def too(kirje):
     keha = json.dumps({
         "model": "kurrent",
         "messages": [{"role": "user", "content": [
-            {"type": "text", "text": KURRENT_INSTRUCTION},
+            {"type": "text", "text": KURRENT_INSTRUCTION_V7 if args.prompt == "kurrent_v7" else KURRENT_INSTRUCTION},
             {"type": "image_url", "image_url": {"url": pildi_data_uri(DATA_IMAGES / nimi)}},
         ]}],
         "max_tokens": MAX_NEW_TOKENS,

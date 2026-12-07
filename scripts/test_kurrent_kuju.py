@@ -54,6 +54,8 @@ def test_toimetaja_valja():
     assert toimetaja_valja("ein [?] Tag") == "ein Tag"
     assert toimetaja_valja("ein w̶o̶r̶t̶ Tag") == "ein Tag"
     assert toimetaja_valja("ein [seltsam] Tag") is None   # liigitamata nurksulg → leht välja
+    assert toimetaja_valja("ein T̲a̲g̲") == "ein Tag"     # allajoonimine maha, sõna jääb
+    assert toimetaja_valja("ein w̸o̸rt Tag") == "ein Tag"      # ̸-läbikriipsutus = välja
 
 
 def test_vutt_kurrendiks():

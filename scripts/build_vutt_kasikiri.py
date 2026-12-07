@@ -20,8 +20,9 @@ Pildid KOPEERITAKSE (mitte hardlink): snapshot'i faile jagavad hardlingid varase
 
   venv/bin/python scripts/build_vutt_kasikiri.py --kuiv     # statistika, ei kirjuta
   venv/bin/python scripts/build_vutt_kasikiri.py            # → data/vutt_kasikiri (sümlink /data/datasets alla)
+  venv/bin/python scripts/build_vutt_kasikiri.py --vennaste # → data/vutt_vennaste (Parandatud, vennastekoguduse kogu)
 """
-import csv, json, re, shutil, sys
+import csv, json, re, shutil, sys, unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -30,8 +31,15 @@ from kurrent_kuju import vutt_kurrendiks   # noqa: E402
 from lyhend_makron_trukk import puhasta    # noqa: E402
 from prompt import EMPTY_PAGE_MARKER       # noqa: E402
 
-ALLIKAS = "vutt_kasikiri"
-VALJA = Path("data/vutt_kasikiri")
+# --vennaste (v8, kasutaja 07.12): vennastekoguduse materjalide PARANDATUD lehed → allikas vutt_vennaste
+# (transkribeerija märgib „Parandatud"; kohati normaliseerib, sest kõike ei saa välja lugeda — kasutaja otsustab
+# pistekontrolli järel). Valmis lehed tulevad tavarežiimis (vutt_kasikiri), seega topelt ei teki.
+VENNASTE = "--vennaste" in sys.argv
+ALLIKAS = "vutt_vennaste" if VENNASTE else "vutt_kasikiri"
+VALJA = Path("data") / ALLIKAS
+STAATUSED = {"Parandatud"} if VENNASTE else {"Valmis"}
+VENNASTE_KOGU = "vennastekoguduse-materjalid"
+HOLDOUT_N = 10 if VENNASTE else 0                  # terved dokumendid, kuni ≥ N lehte (seed 3407)
 RAW = Path("~/vutt-backups/latest/data").expanduser().resolve()   # lahendatakse KORRA → üks kindel snapshot
 OMA_ALLIKAS = {
     "65fgpj": "kantiana_vutt (data/aa_kant/ehita_gt_vutt.py)",
@@ -46,6 +54,10 @@ MARGEND = re.compile(r"</?([a-zA-Z]+)\d*\b[^>]*?/?>")
 TYHI_VARIANDID = {"tühi lehekülg", "tühi leht", "tühi lk", "tühi", "tyhi lehekylg", "empty page", "blank page",
                   "leer", "leere seite", "vacat"}
 KUIV = "--kuiv" in sys.argv
+# VUTT-i andmeviga (leitud 07.12): lühendusmärgi migratsioon (ADR 0062) tegi teostes, mille `languages` on tühi
+# või ilma est-ita, õ → ō (sedelkataloog „pōhjal", „ōpetaja"). Selline leht treeningusse EI lähe, kuni VUTT-is
+# parandatud. Muster = levinud eesti tüved ō-ga (ladina lühendid nō/cō ei sobi mustriga).
+O_VIGA = re.compile(r"\w*(?:vōi|ōpeta|pōh|lōp|sōna|tōu|ōig|kōik|mōis|pōlv|nōu|sōja|vōtt|ōhtu|mōtt|lōun|kōne|mōj|sōit|tōes|mōist)\w*", re.I)
 
 
 def meta(w):
@@ -82,6 +94,8 @@ def main():
         kogud = m.get("collections") or []
         if wid in OMA_ALLIKAS:
             valja[f"oma allikas: {OMA_ALLIKAS[wid]}"] += 1; continue
+        if VENNASTE and VENNASTE_KOGU not in kogud:
+            continue
         if any(k in VALJA_KOGUD for k in kogud):
             valja["kogu rahvusarhiiv-gt (ra_et holdout)"] += 1; continue
         valvur = any(str(k).strip().lower() in VALVURIGA_KEELED for k in (m.get("languages") or []))
@@ -89,7 +103,7 @@ def main():
             if j.name.startswith("_"):
                 continue
             try:
-                if json.load(open(j, encoding="utf-8")).get("status") != "Valmis":
+                if json.load(open(j, encoding="utf-8")).get("status") not in STAATUSED:
                     continue
             except Exception:
                 continue
@@ -99,6 +113,9 @@ def main():
             t = txt.read_text(encoding="utf-8").strip()
             if not t:
                 stat["tühi tekst (märkimata tühi leht?)"] += 1; continue
+            if O_VIGA.search(unicodedata.normalize("NFC", t)):
+                stat["välja: õ→ō VUTT-i andmeviga"] += 1
+                print(f"  välja (õ→ō): {w.name}/{j.stem}: {O_VIGA.findall(unicodedata.normalize('NFC', t))[:3]}"); continue
             norm = re.sub(r"<[^>]+>", "", t).strip().strip("[](){}. ").lower()
             if t == EMPTY_PAGE_MARKER:
                 t = EMPTY_PAGE_MARKER; stat["tühi leht"] += 1
@@ -107,8 +124,11 @@ def main():
                 print(f"  välja (tühi-märgend): {w.name}/{j.stem}: {t[:50]!r}"); continue
             else:
                 t = vutt_kurrendiks(t)
-                if not valvur:
+                # õ lehel = eesti tekst, ka kui teose `languages` seda ei ütle (eestlaste kirjad) → tilde jääb
+                if not valvur and not re.search("[õÕ]", unicodedata.normalize("NFC", t)):   # ka lagundatud o+U+0303
                     t = puhasta(t, makr)
+                elif not valvur:
+                    stat["makron vahele (õ lehel)"] += 1
                 t = margendid_maha(t, margst).strip()
                 if not t:
                     stat["tühi pärast teisendust"] += 1; continue
@@ -132,7 +152,20 @@ def main():
         for jpg, nimi, t, _ in read:
             shutil.copy2(jpg, VALJA / "images" / nimi)
             wr.writerow([f"images/{nimi}", t, ALLIKAS])
-    (VALJA / "holdout.txt").write_text("# vutt_kasikiri: holdout puudub (väike allikas, kõik treeningusse; SEIS §3.4n)\n")
+    ho = []
+    if HOLDOUT_N:
+        import random
+        doks = sorted({r[3] for r in read}); random.Random(3407).shuffle(doks)
+        for d in doks:
+            dl = [r[1] for r in read if r[3] == d]
+            if len(ho) >= HOLDOUT_N:
+                break
+            if len(ho) + len(dl) <= 2 * HOLDOUT_N:
+                ho += dl
+    (VALJA / "holdout.txt").write_text(f"# {ALLIKAS}: " + ("terved dokumendid, seed 3407\n" if ho else
+                                       "holdout puudub (väike allikas, kõik treeningusse; SEIS §3.4n)\n")
+                                       + "".join(n + "\n" for n in ho))
+    print(f"holdout {len(ho)} lk")
     (VALJA / "SOURCE.txt").write_text(f"raw_dir: {RAW}\nlehti: {len(read)}\nteoseid: {len(teosed)}\n"
                                       f"skript: scripts/build_vutt_kasikiri.py\n")
     print(f"valmis: {VALJA}")

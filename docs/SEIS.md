@@ -868,10 +868,12 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 | # | Etapp | Olek | Kus / märkus |
 |---|---|---|---|
 | 1 | Ühine teisendusmoodul (`scripts/kurrent_kuju.py`) + testid; v7 ehitajad kasutavad seda | ✅ 07.12 | 3 `kurrendi_kuju` koopiat + `fw_kuju` → moodul; v7 `--kuiv` identne enne/pärast; reeglid `gt-stiil.md` „Teostus" |
-| 2a | `vutt_kasikiri` ehitaja (`scripts/build_vutt_kasikiri.py`) | ✅ 07.12 | **102 lk / 33 teost** (24 tühja lehte), snapshot 07.12; välja oma allikaga teosed (kantiana/klinger/vasar) + kogu `rahvusarhiiv-gt`; ADR 0077 trüki poolitusväravat EI rakendata (viskaks 52 käsikirjalehte); holdout puudub |
+| 2a | `vutt_kasikiri` ehitaja (`scripts/build_vutt_kasikiri.py`) | ✅ 07.12 | **98 lk / 33 teost** (24 tühja lehte), snapshot 07.12; välja oma allikaga teosed (kantiana/klinger/vasar) + kogu `rahvusarhiiv-gt` + 4 õ→ō lehte (vt logi); ADR 0077 trüki poolitusväravat EI rakendata; holdout puudub |
 | 2b | Trükilehed käsikirjamudelile (`scripts/build_truk_kurrendiks.py`, allikas `truk_vutt`) | ✅ 07.12 | **1 000 lk**: fraktuur 160 (kõik), antiikva 821 (≤7/teos, 153 teost), holdout 19 (trüki holdout; 1 kukkus kreeka/noodi filtrist); noodid 10 + kreeka 5 välja. ⚠ 140/160 fraktuurilehest = `1644-becker-linteum` (plaan: kõik fraktuurilehed) — kasutaja võib lae panna |
-| 2c | Üldine PAGE/ALTO ehitaja → Bozen, mkn, FONDUE, Frauen, Fanny | 🔄 | `gt_read.py` alus; toimetaja märkused välja (`gt-stiil.md` p 5), Bozen `ū`→`u` (p 4) |
-| 3 | Pistekontroll iga uue allika kohta (20–40 lk, `piste.html`) | ⏳ 👤 | kasutaja vaatab; **sihtaeg 12.–16.12** |
+| 2c | Välisallikad (`scripts/build_gt_allikad.py --allikas X`) | 🔄 | read_bozen 400 (ho 10) ✅, fondue_de18 55 (ho 5) ✅, mkn_herrnhut 640 (ho = mkn_test 20; ülejäänud 2 holdout-dok. lehte välja), sbb_frauen 192 (ho 10), sbb_fanny 197 (ho 10) — pildid alla (`/data/datasets/raw_img/`), logi `logs/ehita-2c-20261207.log` |
+| 2d | `vutt_vennaste` (`build_vutt_kasikiri.py --vennaste`): vennastekoguduse **Parandatud** lehed | ✅ 07.12 | 223 lk / 35 teost, holdout 11 (terved dok.); kasutaja 07.12: transkribeerija normaliseerib kohati → pistekontroll otsustab |
+| 2e | Kantiana/Klinger/Vasar uuesti 07.12 snapshot'ist | ✅ 07.12 | kasutaja 07.12: Klinger VUTT-ist (Riegeri kujud talutavad); tulemus **identne v7 koopiatega** (0 muutunud lehte), holdout samad; vanad `*.v7-20261124` /data all |
+| 3 | Pistekontroll iga uue allika kohta | 🔄 👤 | v7 mudel üle allikate: `gt_kontroll.py --data-dir data/X --prompt kurrent_v7 --ka-holdout` (logid `logs/kontroll-2c-*.log`, `kontroll-vennaste-*.log`) → `piste_html.py --allikas X` → `data/X/piste.html` (iseseisev, scp sülearvutisse). Kasutaja vaatab: bozen, fondue, mkn, frauen, fanny, vennaste. **Sihtaeg 12.–16.12** |
 | 4 | `build_kurrent_v8.py`: kvooditabel, kuivehitus, topelt 0/0, holdout | ⏳ | v7 ehitaja mall |
 | 5 | Rocket: andmed üles, testtöö, treening (`train_v8.sbatch`, vahepunktid) | ⏳ | start ≤ 19.–20.12 |
 | 6 | (jaanuar) GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | ⏳ | ei ole tähtaja osa |
@@ -886,6 +888,14 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
   102 lk: EMIL sedelkataloog ~75, seminaritööd, Gustaviana/Carolina protokollid. Järgmine: 2b trükilehed.
 - 07.12: **etapp 2b tehtud.** `data/truk_kurrendiks` (→ `/data/datasets/truk_kurrendiks`) 1 000 lk, lähe `data/vutt`
   (02.11 snapshot, muutmata). Pildid hardlink. Järgmine: 2c PAGE/ALTO ehitaja.
+- 07.12: **2c pooleli** — `build_gt_allikad.py` (PAGE/ALTO, <m>/<fw> regioonitüübist, ¬, makron, Bozen u-kaar,
+  toimetaja_valja Frauen/Fanny). Bozen + FONDUE valmis, mkn/Frauen/Fanny pildid laadimas (taustal). `gt_kontroll.py`
+  sai `--data-dir --prompt kurrent_v7 --ka-holdout`. `piste_html.py` kirjutatud. Kasutaja otsused 07.12: Klinger
+  VUTT-ist; vennastekoguduse Parandatud lehed kandidaadiks (2d).
+  ⚠ **VUTT-i andmeviga:** ADR 0062 lühendusmärgi migratsioon tegi teostes, mille `languages` on tühi / ilma est-ita,
+  õ → ō (sedelkataloogid „pōhjal", 1984-album-academicum, Gezelius 1690, 1759-diarium `<lōpp>` 116 lk …; skaneering
+  ~40 teost / ~190 lk, osa valepositiivseid). Treeningusse ei lähe (ehitaja jätab välja), aga VUTT-is vaja parandada
+  (õ git-ajaloost tagasi) → eraldi ülesanne. Fanny GT ei märgi reapoolitust (`Sonnen` / `schirms`) → pistekontrolli küsimus.
 
 ### 3.5 Retsept, kui vaja korrata
 

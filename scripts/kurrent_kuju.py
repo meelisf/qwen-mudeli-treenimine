@@ -50,12 +50,15 @@ _TOIM_VALJA = re.compile(
     r"|\[(?:unleserlich|unles\.)\]")
 _TOIM_YLE = re.compile(r"\S*\[überschrieben mit:\s*([^\]]*)\]")       # ülekirjutus → lõplik tekst
 _TOIM_TAIENDUS = re.compile(r"(\w)\[(\w{1,6})\]")                     # Protector[in] → Protector
-_LABI = re.compile(r"\S*̶\S*\s?")                                 # läbikriipsutatud sõna välja
+_LABI = re.compile("\\S*[\u0336\u0338]\\S*\\s?")                         # läbikriipsutatud sõna välja (U+0336, U+0338)
+_ALLAJOON = re.compile("[\u0332\u0333\u035f]")                          # allajoonimine: lehel on, meie GT ei märgi
 
 
 def toimetaja_valja(t):
     """Toimetaja märkused välja. → puhastatud tekst või None, kui leht tuleb välja jätta
-    (alles jääb nurksulg, mida ei oska kindlalt liigitada — lehel päriselt olevad sulud on harvad)."""
+    (alles jääb nurksulg, mida ei oska kindlalt liigitada — lehel päriselt olevad sulud on harvad).
+    Ka kombineerivad märgid: allajoonimine maha (sõna jääb), läbikriipsutatud sõna välja."""
+    t = _ALLAJOON.sub("", t)
     t = _TOIM_YLE.sub(lambda m: m.group(1).strip(), t)
     t = _TOIM_VALJA.sub("", t)
     t = _TOIM_TAIENDUS.sub(r"\1", t)

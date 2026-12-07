@@ -26,7 +26,9 @@ VALJA_JATTA = {"003"}   # tühi leht, juba vutt_horedad
 def main():
     (VALJA / "images").mkdir(parents=True, exist_ok=True)
     read = []
-    for txt in sorted(glob.glob(str(SIIN / "vutt" / "*" / "*.txt"))):
+    # v8 (07.12): --lahe <VUTT-i teose kaust snapshot'is>; vaikimisi vana kohalik eksport SIIN/vutt (22.11)
+    lahe = sys.argv[sys.argv.index("--lahe") + 1] if "--lahe" in sys.argv else str(SIIN / "vutt" / "*")
+    for txt in sorted(glob.glob(os.path.join(lahe, "*.txt"))):
         tyvi = os.path.basename(txt)[:-4]
         lid = tyvi.rsplit("jbc88t-", 1)[1]
         if lid in VALJA_JATTA or json.load(open(txt[:-4] + ".json")).get("status") != "Valmis":
@@ -40,7 +42,9 @@ def main():
         read.append([f"images/{nimi}", t.strip("\n"), ALLIKAS])
     with open(VALJA / "metadata.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["failinimi", "transkriptsioon", "allikas"]); w.writerows(read)
-    ho = sorted(random.Random(3407).sample([r[0].split("/")[1] for r in read], 3))
+    vana = VALJA / "holdout.txt"                 # v8: olemasolev holdout jääb (v7-ga võrreldavus)
+    ho = sorted(l.strip() for l in open(vana) if l.strip() and not l.startswith("#")) if vana.exists() else \
+        sorted(random.Random(3407).sample([r[0].split("/")[1] for r in read], 3))
     (VALJA / "holdout.txt").write_text("# jbc88t (Vasar) holdout: 3 lehte, seed 3407\n" + "".join(x + "\n" for x in ho))
     print(f"lehti {len(read)}, ridu {sum(r[1].count(chr(10)) + 1 for r in read)}, "
           f"¬ {sum(r[1].count('¬') for r in read)}, & {sum(r[1].count('&') for r in read)}, "

@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Välised PAGE/ALTO GT-allikad → kurrendi allikakaust (v8, 07.12.2026; SEIS §3.4n etapp 2c).
+
+Üks ehitaja, allikad tabelis ALLIKAD. Iga allikas → data/<nimi>/{metadata.csv, holdout.txt, images/, SOURCE.txt}
+(nagu build_kurrent_v7 ootab). Allikapõhine teisendus elab kurrent_kuju.py-s; ühine yhtlusta + fw_kuju
+rakenduvad build_kurrent_v8-s kõigile allikatele.
+
+Rea paigutus (geomeetriast, PAGE Coords / ALTO VPOS-HPOS):
+  * põhitekst lugemisjärjekorras (PAGE ReadingOrder, siis RO-välised regioonid; ALTO dokumendi järjekord);
+  * veeris (PAGE type=marginalia, ALTO MarginTextZone) → iga rida eraldi <m>…</m> esimese samal kõrgusel või
+    allpool oleva põhirea ette (gt-stiil.md „Veeris");
+  * lehenumber (PAGE type=page-number / struct Seitenzahl, ALTO NumberingZone) → <fw>…</fw> esimeseks reaks;
+  * VALJA_LIIGID (templid, illustratsioon, digiteerimisartefakt, toimetaja kommentaar …) → välja.
+Allikapõhine: rea lõpu ⸗ / = / - tähe järel → ¬; lühendusmärk makroniks (lyhend_makron, U+0303/U+0305 → U+0304);
+Bozen u-kaar → u; editsiooniallikatel toimetaja_valja (None → leht välja); 〚〛 lehed välja (mkn).
+Pildid: kohalik (hardlink, sama ketas) või allalaadimine (vahemälu /data/datasets/raw_img/<allikas>/, 1 s paus).
+
+  venv/bin/python scripts/build_gt_allikad.py --allikas read_bozen --kuiv     # statistika + 3 näidet, ei kirjuta
+  venv/bin/python scripts/build_gt_allikad.py --allikas read_bozen            # → data/read_bozen
+  venv/bin/python scripts/build_gt_allikad.py --nimekiri                       # allikad ja olek
+"""
+import csv, glob, os, random, re, sys, time, urllib.request
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kurrent_kuju import toimetaja_valja, u_kaar   # noqa: E402
+from lyhend_makron import makroniks                 # noqa: E402
+
+RAW = Path("/data/datasets/raw_xml")
+IMG_CACHE = Path("/data/datasets/raw_img")
+SEED = 3407
+VEERIS = {"marginalia", "margintextzone"}
+NUMBER = {"page-number", "seitenzahl", "numberingzone"}
+VALJA_LIIGID = {"commentary", "illustration", "stempel", "poststempel", "briefmarke", "graphiczone", "musiczone",
+                "digitizationartefactzone", "damagezone", "monogramm"}
+
+
+def _mkn_url(xml):
+    d = Path(xml).parent.parent; nr = Path(xml).stem
+    mets = (d / "mets.xml").read_text(encoding="utf-8")
+    return next(u for u in re.findall(r'xlink:href="(https://digital\.slub[^"]*)"', mets) if f"/{nr}.tif.original.jpg" in u)
+
+
+def _sbb_url(xml):
+    ppn = next(p for p in Path(xml).parts if re.fullmatch(r"\d{8,10}X?", p))
+    return f"https://content.staatsbibliothek-berlin.de/dc/PPN{ppn}-{Path(xml).stem}/full/full/0/default.jpg"
+
+
+def _kohalik(*kaustad):
+    """Pilt XML-i tüve järgi antud suhtelistes kaustades (XML-i kausta suhtes)."""
+    def f(xml):
+        x = Path(xml)
+        for k in kaustad:
+            for e in (".jpg", ".JPG", ".jpeg", ".png", ".tif"):
+                p = (x.parent / k / (x.stem + e)).resolve()
+                if p.exists():
+                    return p
+        return None
+    return f
+
+
+def _dok_bozen(xml):
+    return Path(xml).parts[-3]                       # Training / Validation
+
+
+ALLIKAD = {
+    "read_bozen": dict(
+        glob="read_bozen/Train-And-Val-ICFHR-2016/PublicData/*/page/*.xml", pilt=_kohalik("../Images"),
+        dok=_dok_bozen, holdout=("Validation", 10), u_kaar=True,
+        markus="READ Bozen raeprotokollid 1470–1805, CC BY 4.0 (zenodo 218236); 1. prioriteet (kasutaja 24.11)"),
+    "mkn_herrnhut": dict(
+        glob="mkn-kurrent-gt/data/*/GT-PAGE/*.xml", url=_mkn_url, dok=lambda x: Path(x).parts[-3],
+        # mkn_test-i (data/mkn_test, 20 lk) dokumendid = holdout-dokumendid; holdouti lähevad AINULT need 20 lehte,
+        # ülejäänud nende dokumentide lehed välja (mitte treeningusse) — SEIS §3.4m p 0b
+        holdout_lehed="data/mkn_test/holdout.txt", valja_dok={"GN_1771_4_GN_A_158", "GN_1806_4_GN_A_354"},
+        jata_sulud=True, nimi=lambda x: f"{Path(x).parts[-3]}_{Path(x).stem}.jpg",
+        markus="Herrnhuti Gemein-Nachrichten 1765–1807, Public Domain (github bertsky/mkn-kurrent-gt)"),
+    "fondue_de18": dict(
+        glob="FONDUE-DE-MSS-18/data/*/*.xml", pilt=_kohalik("."), dok=lambda x: Path(x).parts[-2], holdout=(None, 5),
+        markus="FoNDUE-DE-MSS-18, 18. saj saksa käsikirjad (HTR-United)"),
+    "sbb_frauen": dict(
+        glob="frauen_fokus/ms_PAGE/*/[0-9]*.xml", url=_sbb_url, dok=lambda x: Path(x).parts[-2], holdout=(None, 10),
+        toimetaja=True, nimi=lambda x: f"frauen_{Path(x).parts[-2]}_{Path(x).stem}.jpg",
+        markus="Frauen* im Fokus (SBB), CC0, zenodo 11038498"),
+    "sbb_fanny": dict(
+        glob="fanny_wilhelm/*/[Pp][Aa][Gg][Ee]/[0-9]*.xml", url=_sbb_url, dok=lambda x: Path(x).parts[-3],
+        holdout=(None, 10), toimetaja=True, nimi=lambda x: f"fanny_{Path(x).parts[-3]}_{Path(x).stem}.jpg",
+        markus="Fanny Mendelssohn → Wilhelm Hensel kirjad (SBB), CC BY 4.0, zenodo 15223355"),
+}
+
+
+def _ln(e):
+    return e.tag.rsplit("}", 1)[-1]
+
+
+def _kids(e, nimi):
+    return [c for c in e.iter() if _ln(c) == nimi]
+
+
+def _liik(*sildid):
+    for s in sildid:
+        s = (s or "").strip().lower()
+        if s in VEERIS:
+            return "m"
+        if s in NUMBER:
+            return "fw"
+        if s in VALJA_LIIGID:
+            return None
+    return "t"
+
+
+def _struct(e):
+    m = re.search(r"structure \{type:([^;}]+)", e.get("custom") or "")
+    return m.group(1) if m else None
+
+
+def _xy(points):
+    p = [tuple(int(float(v)) for v in q.split(",")) for q in (points or "").split() if "," in q]
+    if not p:
+        return 0, 0, 0
+    ys = [q[1] for q in p]
+    return min(ys), min(q[0] for q in p), max(ys) - min(ys)
+
+
+def loe_page(s):
+    """→ [(liik, y, x, h, tekst)] lugemisjärjekorras."""
+    r = ET.fromstring(s.encode("utf-8"))
+    regs = {g.get("id"): g for g in _kids(r, "TextRegion")}
+    ro = [x.get("regionRef") for x in _kids(r, "RegionRefIndexed")]
+    jrk = [x for x in ro if x in regs] + [x for x in regs if x not in ro]
+    out = []
+    for rid in jrk:
+        g = regs[rid]
+        for tl in [c for c in g if _ln(c) == "TextLine"]:
+            liik = _liik(_struct(tl) if _struct(tl) not in (None, "default", "text") else None, g.get("type"), _struct(g))
+            te = [c for c in tl if _ln(c) == "TextEquiv"]
+            u = [c for c in (te[-1] if te else []) if _ln(c) == "Unicode"]
+            t = re.sub(r"\s+", " ", (u[0].text or "") if u else "").strip()
+            if not t or liik is None:
+                continue
+            co = [c for c in tl if _ln(c) == "Coords"]
+            y, x, h = _xy(co[0].get("points") if co else "")
+            out.append((liik, y, x, h, t))
+    return out
+
+
+def loe_alto(s):
+    r = ET.fromstring(s.encode("utf-8"))
+    sildid = {t.get("ID"): t.get("LABEL") for t in _kids(r, "OtherTag")}
+    out = []
+    for b in _kids(r, "TextBlock"):
+        liik = _liik(*[sildid.get(t) for t in (b.get("TAGREFS") or "").split()])
+        if liik is None:
+            continue
+        for tl in _kids(b, "TextLine"):
+            sonad = []
+            for c in tl:
+                if _ln(c) == "String":
+                    sonad.append(c.get("CONTENT") or "")
+                elif _ln(c) == "HYP":
+                    sonad[-1:] = [(sonad[-1] if sonad else "") + (c.get("CONTENT") or "")]
+            t = re.sub(r"\s+", " ", " ".join(sonad)).strip()
+            if t:
+                out.append((liik, int(float(tl.get("VPOS") or 0)), int(float(tl.get("HPOS") or 0)),
+                            int(float(tl.get("HEIGHT") or 0)), t))
+    return out
+
+
+def kokku(read):
+    """Ridade nimekiri → tekst: <fw> esimeseks, <m> esimese samal kõrgusel/allpool oleva põhirea ette."""
+    pohi = [r for r in read if r[0] == "t"]
+    if not pohi:
+        return ""
+    hs = sorted(r[3] for r in pohi if r[3] > 0)
+    tol = (hs[len(hs) // 2] if hs else 0) / 2
+    tulem = [f"<fw>{r[4]}</fw>" for r in read if r[0] == "fw" and len(r[4]) <= 12]
+    pohi_t = [r for r in read if r[0] == "t"] + [r for r in read if r[0] == "fw" and len(r[4]) > 12]
+    veeris = sorted((r for r in read if r[0] == "m"), key=lambda r: r[1])
+    ees = {}
+    for v in veeris:
+        k = next((i for i, p in enumerate(pohi_t) if p[1] >= v[1] - tol), len(pohi_t))
+        ees.setdefault(k, []).append(f"<m>{v[4]}</m>")
+    for i, p in enumerate(pohi_t):
+        tulem += ees.get(i, []) + [p[4]]
+    tulem += ees.get(len(pohi_t), [])
+    return "\n".join(tulem)
+
+
+def teisenda(t, cfg, stat):
+    t = re.sub(r"(?<=\w)[-⸗=]$", "¬", t, flags=re.M)
+    t = re.sub(r"^¬", "", t, flags=re.M)            # FONDUE: poolitus mõlemale poole (welche¬ / ¬em) → ainult lõppu
+    t = re.sub(r"(?<=\w)⸗(?=\w)", "-", t)            # sõnasisene sidekriips: v7-s '-' (7 381) — mkn ⸗ → -
+    t, n = makroniks(t); stat["makron"] += n
+    if cfg.get("u_kaar"):
+        t2 = u_kaar(t); stat["u-kaar"] += sum(1 for a, b in zip(t, t2) if a != b); t = t2
+    if cfg.get("toimetaja"):
+        t = toimetaja_valja(t)
+    return t
+
+
+def pilt(xml, cfg, nimi, stat):
+    if "pilt" in cfg:
+        return cfg["pilt"](xml)
+    p = IMG_CACHE / cfg["_nimi"] / nimi
+    if p.exists() and p.stat().st_size > 0:
+        return p
+    p.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        data = urllib.request.urlopen(cfg["url"](xml), timeout=180).read()
+    except Exception as e:
+        stat["allalaadimine ebaõnnestus"] += 1
+        print(f"  VIGA pilt {nimi}: {e}")
+        return None
+    tmp = p.with_suffix(".part"); tmp.write_bytes(data); tmp.rename(p)
+    stat["alla laaditud"] += 1
+    time.sleep(1)
+    return p
+
+
+def ehita(nimi, kuiv):
+    cfg = dict(ALLIKAD[nimi]); cfg["_nimi"] = nimi
+    xs = sorted(glob.glob(str(RAW / cfg["glob"])))
+    stat = Counter()
+    lehed = []                                         # (xml, nimi, tekst, dok)
+    for x in xs:
+        dok = cfg["dok"](x)
+        if dok in cfg.get("valja_dok", set()) and not cfg.get("holdout_lehed"):
+            stat["välja: holdout-dokument"] += 1; continue
+        s = open(x, encoding="utf-8").read()
+        if cfg.get("jata_sulud") and "〚" in s:
+            stat["välja: 〚〛 toimetaja märgend"] += 1; continue
+        read = loe_alto(s) if re.search(r"<(?:\w+:)?alto\b", s[:3000], re.I) else loe_page(s)
+        t = kokku(read)
+        if not t.strip():
+            stat["välja: GT-ta leht"] += 1; continue
+        t = teisenda(t, cfg, stat)
+        if t is None:
+            stat["välja: toimetaja nurksulg (liigitamata)"] += 1; continue
+        n = cfg["nimi"](x) if "nimi" in cfg else f"{nimi}_{Path(x).stem}{'.JPG' if False else '.jpg'}"
+        lehed.append((x, n, t, dok))
+    # holdout
+    ho = set()
+    if cfg.get("holdout_lehed"):
+        hl = {os.path.basename(l.strip().split("\t")[-1]) for l in open(cfg["holdout_lehed"]) if l.strip() and not l.startswith("#")}
+        uus = []
+        for l in lehed:
+            if l[1] in hl:
+                ho.add(l[1]); uus.append(l)
+            elif l[3] in cfg["valja_dok"]:
+                stat["välja: holdout-dokumendi muu leht"] += 1
+            else:
+                uus.append(l)
+        lehed = uus
+    elif cfg.get("holdout"):
+        osa, n = cfg["holdout"]
+        rnd = random.Random(SEED)
+        if osa:                                         # n lehte nimetatud dokumendist/jaotisest
+            ho = {l[1] for l in rnd.sample([l for l in lehed if l[3] == osa], n)}
+        else:                                           # terved dokumendid, kuni ≥ n lehte (kuni 2n)
+            doks = sorted({l[3] for l in lehed}); rnd.shuffle(doks)
+            for d in doks:
+                if len(ho) >= n:
+                    break
+                dl = {l[1] for l in lehed if l[3] == d}
+                if len(ho) + len(dl) <= 2 * n:          # suur dokument (Fanny 2 köidet) jääb vahele
+                    ho |= dl
+            if len(ho) < n:                             # sobivat dokumenti pole → juhuslikud lehed
+                ho |= {l[1] for l in rnd.sample([l for l in lehed if l[1] not in ho], n - len(ho))}
+    nimed = Counter(l[1] for l in lehed)
+    if any(v > 1 for v in nimed.values()):
+        sys.exit(f"nimekonflikt: {[k for k, v in nimed.items() if v > 1][:5]}")
+    ridu = sum(l[2].count("\n") + 1 for l in lehed)
+    print(f"{nimi}: xml {len(xs)} → lehti {len(lehed)} ({ridu} rida), holdout {len(ho)} lk, "
+          f"dokumente {len({l[3] for l in lehed})}; " + ", ".join(f"{k} {v}" for k, v in stat.items() if v))
+    mg = Counter(m for l in lehed for m in re.findall(r"<(m|fw)>", l[2]))
+    print(f"  märgendid: {dict(mg)}; ¬ {sum(l[2].count('¬') for l in lehed)}; erimärgid: "
+          f"{Counter(c for l in lehed for c in l[2] if not c.isascii() and not c.isalpha()).most_common(10)}")
+    if kuiv:
+        for l in random.Random(1).sample(lehed, min(3, len(lehed))):
+            print(f"--- {l[1]} ({l[3]})\n{l[2][:350]}")
+        return
+    O = Path("data") / nimi
+    if O.exists() and any(O.iterdir()):
+        sys.exit(f"{O} ei ole tühi — nimeta ümber või kustuta enne käsitsi")
+    (O / "images").mkdir(parents=True, exist_ok=True)
+    kirjas = []
+    for i, (x, n, t, dok) in enumerate(lehed):
+        p = pilt(x, cfg, n, stat)
+        if p is None:
+            continue
+        dst = O / "images" / n
+        try:
+            os.link(p, dst)
+        except OSError:
+            import shutil; shutil.copy2(p, dst)
+        kirjas.append((n, t))
+        if (i + 1) % 100 == 0:
+            print(f"  {i + 1}/{len(lehed)}", flush=True)
+    with open(O / "metadata.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f); w.writerow(["failinimi", "transkriptsioon", "allikas"])
+        for n, t in kirjas:
+            w.writerow([f"images/{n}", t, nimi])
+    (O / "holdout.txt").write_text(f"# {nimi} holdout (build_gt_allikad.py, seed {SEED})\n"
+                                   + "".join(n + "\n" for n, _ in kirjas if n in ho))
+    (O / "SOURCE.txt").write_text(f"{cfg['markus']}\nglob: {RAW / cfg['glob']}\nlehti: {len(kirjas)}, holdout {len(ho)}\n"
+                                  + "".join(f"{k}\t{v}\n" for k, v in stat.items()))
+    print(f"valmis: {O} ({len(kirjas)} lehte; {dict(stat)})")
+
+
+def main():
+    if "--nimekiri" in sys.argv:
+        for k, c in ALLIKAD.items():
+            print(f"{k:14} {'olemas' if (Path('data') / k / 'metadata.csv').exists() else '—':7} {c['markus']}")
+        return
+    if "--allikas" not in sys.argv:
+        sys.exit(__doc__)
+    ehita(sys.argv[sys.argv.index("--allikas") + 1], "--kuiv" in sys.argv)
+
+
+if __name__ == "__main__":
+    main()
