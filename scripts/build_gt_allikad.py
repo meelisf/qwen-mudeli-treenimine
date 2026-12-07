@@ -68,7 +68,7 @@ def _dok_bozen(xml):
 ALLIKAD = {
     "read_bozen": dict(
         glob="read_bozen/Train-And-Val-ICFHR-2016/PublicData/*/page/*.xml", pilt=_kohalik("../Images"),
-        dok=_dok_bozen, holdout=("Validation", 10), u_kaar=True,
+        dok=_dok_bozen, holdout=("Validation", 10), u_kaar=True, geom_veeris=True,
         markus="READ Bozen raeprotokollid 1470–1805, CC BY 4.0 (zenodo 218236); 1. prioriteet (kasutaja 24.11)"),
     "mkn_herrnhut": dict(
         glob="mkn-kurrent-gt/data/*/GT-PAGE/*.xml", url=_mkn_url, dok=lambda x: Path(x).parts[-3],
@@ -124,12 +124,13 @@ def _xy(points):
     return min(ys), min(q[0] for q in p), max(ys) - min(ys)
 
 
-def loe_page(s):
-    """→ [(liik, y, x, h, tekst)] lugemisjärjekorras."""
+def loe_page(s, geom_veeris=False):
+    """→ [(liik, y, x, h, tekst)] lugemisjärjekorras. geom_veeris: regioonitüübita allikas (Bozen) → veeris geomeetriast."""
     r = ET.fromstring(s.encode("utf-8"))
     regs = {g.get("id"): g for g in _kids(r, "TextRegion")}
     ro = [x.get("regionRef") for x in _kids(r, "RegionRefIndexed")]
     jrk = [x for x in ro if x in regs] + [x for x in regs if x not in ro]
+    geo = _veeris_geomeetriast(regs, r) if geom_veeris else {}
     out = []
     for rid in jrk:
         g = regs[rid]
@@ -138,11 +139,51 @@ def loe_page(s):
             te = [c for c in tl if _ln(c) == "TextEquiv"]
             u = [c for c in (te[-1] if te else []) if _ln(c) == "Unicode"]
             t = re.sub(r"\s+", " ", (u[0].text or "") if u else "").strip()
+            if liik == "t" and rid in geo:
+                liik = geo[rid]
             if not t or liik is None:
                 continue
             co = [c for c in tl if _ln(c) == "Coords"]
             y, x, h = _xy(co[0].get("points") if co else "")
             out.append((liik, y, x, h, t))
+    return out
+
+
+def _reg_kast(g):
+    co = [c for c in g if _ln(c) == "Coords"]
+    p = [tuple(int(float(v)) for v in q.split(",")) for q in (co[0].get("points") if co else "").split() if "," in q]
+    if not p:
+        return None
+    xs, ys = [q[0] for q in p], [q[1] for q in p]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def _veeris_geomeetriast(regs, root):
+    """{regiooni id: "m" | "fw"} — Bozenil regioonitüüpe pole (07.12, kasutaja: veeris peab olema <m>).
+    Põhiveerg = enim ridu sisaldav regioon (+ need, mis temaga x-is enamuses kattuvad). Regioon, mille keskpunkt
+    jääb põhiveerust vasakule või paremale → veeris. Üks lühike numbririda põhiteksti kohal → lehenumber (fw)."""
+    kast, read = {}, {}
+    for rid, g in regs.items():
+        k = _reg_kast(g)
+        tl = [c for c in g if _ln(c) == "TextLine"]
+        if k and tl:
+            kast[rid], read[rid] = k, tl
+    if len(kast) < 2:
+        return {}
+    suur = max(kast, key=lambda r: len(read[r]))
+    x0, x1 = kast[suur][0], kast[suur][1]
+    pohi = [r for r in kast if min(kast[r][1], x1) - max(kast[r][0], x0) > 0.5 * (kast[r][1] - kast[r][0])]
+    x0 = min(kast[r][0] for r in pohi); x1 = max(kast[r][1] for r in pohi)
+    y0 = min(kast[r][2] for r in pohi)
+    out = {}
+    for r, (a, b, c, d) in kast.items():
+        if r in pohi:
+            continue
+        tekst = " ".join("".join(u.text or "" for u in c2.iter() if _ln(u) == "Unicode") for c2 in read[r]).strip()
+        if len(read[r]) == 1 and re.fullmatch(r"\d{1,4}\.?", tekst) and d <= y0 + 50:
+            out[r] = "fw"
+        elif (a + b) / 2 < x0 or (a + b) / 2 > x1:
+            out[r] = "m"
     return out
 
 
@@ -231,7 +272,7 @@ def ehita(nimi, kuiv):
         s = open(x, encoding="utf-8").read()
         if cfg.get("jata_sulud") and "〚" in s:
             stat["välja: 〚〛 toimetaja märgend"] += 1; continue
-        read = loe_alto(s) if re.search(r"<(?:\w+:)?alto\b", s[:3000], re.I) else loe_page(s)
+        read = loe_alto(s) if re.search(r"<(?:\w+:)?alto\b", s[:3000], re.I) else loe_page(s, cfg.get("geom_veeris", False))
         t = kokku(read)
         if not t.strip():
             stat["välja: GT-ta leht"] += 1; continue

@@ -907,6 +907,7 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
   õ → ō (sedelkataloogid „pōhjal", 1984-album-academicum, Gezelius 1690, 1759-diarium `<lōpp>` 116 lk …; skaneering
   ~40 teost / ~190 lk, osa valepositiivseid). Treeningusse ei lähe (ehitaja jätab välja), aga VUTT-is vaja parandada
   (õ git-ajaloost tagasi) → eraldi ülesanne. Fanny GT ei märgi reapoolitust (`Sonnen` / `schirms`) → pistekontrolli küsimus.
+- 07.12: **Bozen veeris geomeetriast** (kasutaja küsimus lk 344): allikas regioonitüüpe ei märgi → GT-s 0 `<m>`, mudel märkis 256 lk. Nüüd põhiveerust kõrvale jääv regioon = `<m>` (304/400 lk), lühike numbriregioon üleval = `<fw>`. v7 mudeli CER mediaan 16,3 → 12,7 %; holdout sama. piste.html uuesti.
 - 07.12: vennaste sulgude reeglid + `<ann>`-pole-pildil lehed välja (vt 2d), + sama-teksti topelt välja, allikas uuesti ehitatud 197 lk; õ→ō VUTT-i viga → VUTT issue #909.
 - 07.12: `build_kurrent_v8.py` kirjutatud (etapp 4 skript). Ootel: piltide allalaadimine (Frauen/Fanny), v7 mudelikontroll,
   piste.html-id → kasutaja ülevaatus → `KINNITATUD` + `jata.txt` → ehitus.
