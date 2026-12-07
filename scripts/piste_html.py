@@ -8,7 +8,7 @@ Leht on ISESEISEV (pildid sees, base64) — kopeeri sülearvutisse ja ava brause
 Valim: --halvimad halvimat normaliseeritud CER-i järgi (kas raske käsi VÕI vigane GT) + --juhuslik juhuslikku
 (teised lehed, seed 3407). Iga lehe juures: pilt, GT (<m>/<fw> esile tõstetud), v7 mudeli lugem, sõnadiff
 (punane = ainult GT-s, roheline = ainult mudelis), CER. Mudelit pole neil lehtedel treenitud → CER on päris.
-Märkeruut „välja" + lõpus kogutud nimekiri (kopeeri see vestlusesse / data/<allikas>/jata.txt-sse).
+Märkeruut „välja" + lõpus kogutud nimekiri (kopeeri see vestlusesse / data/<allikas>/jata.txt-sse); linnukesed localStorage'is.
 
   venv/bin/python scripts/piste_html.py --allikas read_bozen [--halvimad 10] [--juhuslik 20]
 Eeldab: scripts/gt_kontroll.py --data-dir data/<allikas> --prompt kurrent_v7 --ka-holdout on jooksnud.
@@ -92,8 +92,16 @@ lk = ("<!doctype html><meta charset=utf-8><title>piste " + html.escape(a.allikas
       f"Märgi kehvad lehed „välja“; kui allikas tervikuna ei kõlba, ütle seda.</p>"
       + (f"<p><b>Teadaolev:</b> {html.escape(a.markus)}</p>" if a.markus else "")
       + "".join(osad)
-      + '<div id="kokku">Välja märgitud: <code id="nimed">—</code></div><script>'
-        'document.addEventListener("change",()=>{const v=[...document.querySelectorAll(".valja:checked")].map(x=>x.value);'
-        'document.getElementById("nimed").textContent=v.length?v.join(" "):"—"});</script>')
+      + '<div id="kokku">Välja märgitud: <code id="nimed">—</code> '
+        '<button id="kop">Kopeeri</button> <small>(linnukesed jäävad brauserisse alles, salvestada ei pea)</small></div><script>'
+        # linnukesed localStorage'isse (võti = allikas): lehe sulgemine/uuesti avamine ei kaota neid
+        'const K="piste:' + html.escape(a.allikas) + '";'
+        'const S=new Set(JSON.parse(localStorage.getItem(K)||"[]"));'
+        'function uuenda(){const v=[...document.querySelectorAll(".valja:checked")].map(x=>x.value);'
+        'localStorage.setItem(K,JSON.stringify(v));document.getElementById("nimed").textContent=v.length?v.join(" "):"—"}'
+        'document.querySelectorAll(".valja").forEach(x=>{if(S.has(x.value))x.checked=true});uuenda();'
+        'document.addEventListener("change",uuenda);'
+        'document.getElementById("kop").onclick=()=>navigator.clipboard.writeText(document.getElementById("nimed").textContent);'
+        '</script>')
 (D / "piste.html").write_text(lk, encoding="utf-8")
 print(f"{D / 'piste.html'}: {len(halvimad)} halvimat + {len(juhuslik)} juhuslikku; CER mediaan {statistics.median(cers):.1%}")
