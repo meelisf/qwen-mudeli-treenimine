@@ -279,6 +279,8 @@ def ensure_model(model_type: str):
 #:
 #: Alates 25.11.2026 (v7 mudel kurrent-20261124) `KURRENT_INSTRUCTION_V7`:
 #: lisandub p 8 — lehenumber `<fw>…</fw>` esimese reana (VUTT ADR 0070).
+#: v8 mudel kurrent-20261207 (09.12.2026) on treenitud SAMA juhisega —
+#: vahetus ainult llama-server-hand.service-is, juhis jääb V7.
 INSTRUCTIONS = {
     # VUTT ADR 0077: alates trükimudelist print-base-r64-mi-vl-20261102 absoluutne
     # <f> (INSTRUCTION). Mudel ja juhis vahetuvad KOOS (llama-server-print.service);

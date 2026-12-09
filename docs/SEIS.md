@@ -10,7 +10,7 @@ uuendata ja osa järeldusi seal EI KEHTI.
 
 Viimati uuendatud: **07.12.2026** (§3.4n kitsas v8 — tööseis); enne 03.12 (§2.8 resolutsioonisond + merger treenimata)
 
-**Praegu (07.12):** tootmises käsikiri **v7** `kurrent-20261124` (alates 25.11, §3.4k). Käsil **kitsas v8 — §3.4n**
+**Praegu (09.12):** käsikiri **v8** `kurrent-20261207` tootmisse viidud 09.12 (kasutaja otsus pärast evali, §3.4n; juhis jääb `KURRENT_INSTRUCTION_V7`, vahetus ainult `llama-server-hand.service`-is; v7 `kurrent-20261124` tagasivõtuks alles). Jälgida: kantiana 495 tüüpi vahelejäetud lõik (vaikne tekstikadu). Käsil **kitsas v8 — §3.4n**
 (tähtaeg: treening Rocketis jooksnud enne 24.12, aasta arve; tootmine võib jääda jaanuari). Abidokumendid:
 `docs/allikad-register.tsv` (kõik vaadatud välisallikad + olek, v8 kandidaadid ⭐), `docs/gt-stiil.md` (GT tavad —
 mis on lukus, mis v8-s ühtlustada). Neid SIIN ei korrata, ainult viidatakse.
@@ -876,7 +876,7 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 | 3 | Pistekontroll iga uue allika kohta | ✅ 07.12 | kõik 6 välist allikat kasutaja poolt läbi vaadatud (bozen, fondue, mkn, frauen, fanny, vennaste) → `KINNITATUD`; väljajäetud lehed `data/<allikas>/jata.txt` (logi allpool) |
 | 4 | `build_kurrent_v8.py`: alus `data/kurrent_v7` + uued allikad, `yhtlusta` kõigile, kvoot 1 500, `jata.txt`, topelt 0/0 | ✅ 07.12 | **`data/kurrent_v8` (→ `/data/datasets/kurrent_v8`): 22 540 lk, holdout 363, topelt 0/0** (log `logs/build-kurrent-v8-20261207.log`). Esimesel ehitusel 5 sama tekstiga paari truk_vutt-is (sama oratsioon 1639 ja 1640 konvoluudis) → 1640 lehed `data/truk_kurrendiks/jata.txt`. Treening hinnang ~30 h H200 |
 | 5 | Rocket: andmed üles, testtöö, treening (`scripts/rocket/train_v8.sbatch`) | 🔄 07.12 | andmed üleval + testtöö 4356484 OK; **täistreening 4356505 käivitatud 07.12** (kasutaja käsul; ~30 h, log `logs/train-v8-4356505.log`). Katkemisel `sbatch train_v8.sbatch --resume` |
-| 6 | (jaanuar) GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | ⏳ | ei ole tähtaja osa |
+| 6 | GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | 🔄 09.12 | adapter LOSSis, GGUF `kurrent-20261207-Q8_0`; eval tehtud (`scripts/kurrent_v8_eval.sh`, logi allpool); tootmine 👤 |
 
 **Etapp 5 käsujada** (kui `data/kurrent_v8` on ehitatud ja topelt 0/0):
 ```bash
@@ -890,6 +890,10 @@ ssh $R 'cd qwen3.5 && sbatch train_v8.sbatch'            # ~26 h; jälgi: tail -
 Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, mitte mudel tootmises.
 
 **Logi** (uusim üleval; iga sessioon lisab rea — mis tehti, mis jäi pooleli, järgmine samm):
+- 09.12: **v8 eval tehtud.** Töö 4356505 COMPLETED 09.12 00:06 (5 542 sammu, lõpu loss 0,12). Adapter Rocketis `runs/v8/models/` → LOSS `models/qwen3.5-ocr-kurrent-20261207`, GGUF `kurrent-20261207-Q8_0`. `scripts/kurrent_v8_eval.sh eval`: v8 (:8092) ja v7 (:8093) korraga SAMA GT vastu — `data/kurrent_v8` holdout 363 lk (ra_et GT sama mis v7 evalis, kasutaja 09.12: ei uuendata), `--prompt kurrent_v7`, 46 min. Tulemused `data/kurrent_v8/eval/kurrent-2026{1124,1207}-Q8_0`.
+  **KOKKU 6,3 → 5,7 %** (mediaan → 2,6 %; lehti parem 148 / halvem 50). Ilma leibniz_val_0006-ta (mõlemad mudelid kordusesse, v7 101 %, v8 387 %): **6,0 → 4,6 %**, mediaan 3,5 → 2,6 %. Herrnhut (`mkn_tavad`) 2,24 → 2,22 %.
+  Suurimad võidud uute allikate segmentides: truk_vutt 8,9 → 0,7, read_bozen 14,5 → 5,4, bergskollegium_rel 7,5 → 3,0, fondue 8,0 → 5,1, sbb_fanny 6,6 → 4,1, mkn_herrnhut (holdout) 3,6 → 2,3, vennaste 3,3 → 2,6. Püsinud: ra_et 6,9 = 6,9, kantiana 4,0 → 3,9, klinger 6,3 = 6,3, jogever 1,5 → 1,4, rootsi (svea/gota/krigs) ±0,4.
+  Halvenemised: leibniz_val +18,7 pp = ainult lk 0006 (muud 9 lehte 30,8 → 19,8 %); trolldom +1,8 = üks juba katkine leht (50,7 → 61,0); hanse_kurrent_xvi +0,8 (16372: 2,1 → 6,6); **kantiana_65fgpj-495 3,6 → 25,6 %: v8 jättis vahele terve 6-realise lõigu** (muu lugem parem kui v7). Järgmine: kasutaja otsus tootmise kohta (teenus + `reocr_vutt` jäävad V7 juhisele, vahetub ainult GGUF unit'is).
 - 07.12: ulatus kokku lepitud, §3.4n loodud. Snapshot `20261207T011502Z` (`~/vutt-backups` → `/data/backups/vutt`).
   Järgmine: etapp 1.
 - 07.12: **etapp 1 tehtud.** `kurrent_kuju.py` (yhtlusta, u_kaar, toimetaja_valja, vutt_kurrendiks, fw_kuju) +

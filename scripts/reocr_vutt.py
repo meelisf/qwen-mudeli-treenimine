@@ -95,7 +95,7 @@ while i < len(args):
     else:
         OUT_NAME = a; i += 1
 
-PROMPT = INSTRUCTION if MATERIAL == "print" else KURRENT_INSTRUCTION_V7   # v7 tootmises 25.11
+PROMPT = INSTRUCTION if MATERIAL == "print" else KURRENT_INSTRUCTION_V7   # V7 juhis: v7 (25.11) ja v8 kurrent-20261207 (09.12)
 
 # ---------------------------------------------------------------------------
 # Kandidaadid
