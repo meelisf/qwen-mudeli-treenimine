@@ -8,7 +8,7 @@ Tööjaotus: **`SPIKKER.md` = kuidas asju käivitada.** **See fail = mida me
 teame ja mis seisus oleme.** Lõpetatud uurimused: `docs/arhiiv/` — neid ei
 uuendata ja osa järeldusi seal EI KEHTI.
 
-Viimati uuendatud: **07.12.2026** (§3.4n kitsas v8 — tööseis); enne 03.12 (§2.8 resolutsioonisond + merger treenimata)
+Viimati uuendatud: **09.12.2026** (v8 tootmisse, §1 + §3.4n); enne 03.12 (§2.8 resolutsioonisond + merger treenimata)
 
 **Praegu (09.12):** käsikiri **v8** `kurrent-20261207` tootmisse viidud 09.12 (kasutaja otsus pärast evali, §3.4n; juhis jääb `KURRENT_INSTRUCTION_V7`, vahetus ainult `llama-server-hand.service`-is; v7 `kurrent-20261124` tagasivõtuks alles). Jälgida: kantiana 495 tüüpi vahelejäetud lõik (vaikne tekstikadu). Käsil **kitsas v8 — §3.4n**
 (tähtaeg: treening Rocketis jooksnud enne 24.12, aasta arve; tootmine võib jääda jaanuari). Abidokumendid:
@@ -19,14 +19,14 @@ mis on lukus, mis v8-s ühtlustada). Neid SIIN ei korrata, ainult viidatakse.
 
 ## 1. Mis praegu tootmises jookseb
 
-> Trükipool `print-base-r64-mi-vl-20261006` alates 06.10 09:56 (koos makronijuhisega,
-> §4), käsikirjapool `kurrent-20261013` (andmestik v5m, §3.4g) alates 14.10, juhis
-> `KURRENT_INSTRUCTION_V5` (`<add>` + `<m>`).
+> Trükipool `print-base-r64-mi-vl-20261102` alates 03.11 (absoluutne `<f>`, VUTT ADR 0077, juhis `INSTRUCTION`),
+> käsikirjapool **v8 `kurrent-20261207`** (andmestik `kurrent_v8`, §3.4n) alates 09.12 12:05, juhis
+> `KURRENT_INSTRUCTION_V7` (sama mis v7: `<add>` + `<m>` + lehenumber `<fw>`).
 
 | teenus | port | mudel | alates |
 |---|---|---|---|
-| `llama-server-print` | 8080 | **`print-base-r64-mi-vl-20261006-Q8_0`** | 06.10 |
-| `llama-server-hand` | 8081 | **`kurrent-20261013-Q8_0`** | 14.10 |
+| `llama-server-print` | 8080 | **`print-base-r64-mi-vl-20261102-Q8_0`** | 03.11 |
+| `llama-server-hand` | 8081 | **`kurrent-20261207-Q8_0`** (v8) | 09.12 |
 | `ocr-service` | — | klient mõlemale, `ENGINE_CONFIGS` = llamacpp | — |
 
 GPU ~26 / 32,6 GB (kumbki server ~12,7 GB, `-c 65536 -np 4`). Mõlemal serveril **`--image-max-tokens 5000`**, klient teeb
@@ -47,6 +47,7 @@ sudo systemctl start ocr-service
 
 | mudel | varukoopia |
 |---|---|
+| käsikiri → `kurrent-20261124` (v7) | GGUF + mmproj kettal; ainult unit'is `-m`/`--mmproj` (juhis sama V7) |
 | käsikiri → `kurrent-20261009` (v4) | GGUF kettal; unit'is `-m`/`--mmproj` JA juhis tagasi: `git revert b0ac210` (teenus + `reocr_vutt` V5) + VUTT `server/ocr_prompts.py` (PR #599/#600) |
 | käsikiri → `kurrent-20260829` | GGUF kettal; muuda unit'is `-m`/`--mmproj` |
 | trükk → `print-base-r64-mi-vl-20260828` | `/etc/systemd/system/llama-server-print.service.bak-20261006` + `git revert 8165e49` (makronijuhis) |
@@ -876,7 +877,7 @@ Frihetstiden/Göteborg ainult kui aega jääb; `klinger_vutt` uus versioon ainul
 | 3 | Pistekontroll iga uue allika kohta | ✅ 07.12 | kõik 6 välist allikat kasutaja poolt läbi vaadatud (bozen, fondue, mkn, frauen, fanny, vennaste) → `KINNITATUD`; väljajäetud lehed `data/<allikas>/jata.txt` (logi allpool) |
 | 4 | `build_kurrent_v8.py`: alus `data/kurrent_v7` + uued allikad, `yhtlusta` kõigile, kvoot 1 500, `jata.txt`, topelt 0/0 | ✅ 07.12 | **`data/kurrent_v8` (→ `/data/datasets/kurrent_v8`): 22 540 lk, holdout 363, topelt 0/0** (log `logs/build-kurrent-v8-20261207.log`). Esimesel ehitusel 5 sama tekstiga paari truk_vutt-is (sama oratsioon 1639 ja 1640 konvoluudis) → 1640 lehed `data/truk_kurrendiks/jata.txt`. Treening hinnang ~30 h H200 |
 | 5 | Rocket: andmed üles, testtöö, treening (`scripts/rocket/train_v8.sbatch`) | 🔄 07.12 | andmed üleval + testtöö 4356484 OK; **täistreening 4356505 käivitatud 07.12** (kasutaja käsul; ~30 h, log `logs/train-v8-4356505.log`). Katkemisel `sbatch train_v8.sbatch --resume` |
-| 6 | GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | 🔄 09.12 | adapter LOSSis, GGUF `kurrent-20261207-Q8_0`; eval tehtud (`scripts/kurrent_v8_eval.sh`, logi allpool); tootmine 👤 |
+| 6 | GGUF, eval segmentide kaupa vs v7, Herrnhut, tootmine | ✅ 09.12 | adapter LOSSis, GGUF `kurrent-20261207-Q8_0`; eval tehtud (`scripts/kurrent_v8_eval.sh`, logi allpool); tootmises 09.12 12:05 |
 
 **Etapp 5 käsujada** (kui `data/kurrent_v8` on ehitatud ja topelt 0/0):
 ```bash
@@ -894,6 +895,7 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
   **KOKKU 6,3 → 5,7 %** (mediaan → 2,6 %; lehti parem 148 / halvem 50). Ilma leibniz_val_0006-ta (mõlemad mudelid kordusesse, v7 101 %, v8 387 %): **6,0 → 4,6 %**, mediaan 3,5 → 2,6 %. Herrnhut (`mkn_tavad`) 2,24 → 2,22 %.
   Suurimad võidud uute allikate segmentides: truk_vutt 8,9 → 0,7, read_bozen 14,5 → 5,4, bergskollegium_rel 7,5 → 3,0, fondue 8,0 → 5,1, sbb_fanny 6,6 → 4,1, mkn_herrnhut (holdout) 3,6 → 2,3, vennaste 3,3 → 2,6. Püsinud: ra_et 6,9 = 6,9, kantiana 4,0 → 3,9, klinger 6,3 = 6,3, jogever 1,5 → 1,4, rootsi (svea/gota/krigs) ±0,4.
   Halvenemised: leibniz_val +18,7 pp = ainult lk 0006 (muud 9 lehte 30,8 → 19,8 %); trolldom +1,8 = üks juba katkine leht (50,7 → 61,0); hanse_kurrent_xvi +0,8 (16372: 2,1 → 6,6); **kantiana_65fgpj-495 3,6 → 25,6 %: v8 jättis vahele terve 6-realise lõigu** (muu lugem parem kui v7). Järgmine: kasutaja otsus tootmise kohta (teenus + `reocr_vutt` jäävad V7 juhisele, vahetub ainult GGUF unit'is).
+- 09.12: **v8 TOOTMISES 12:05** (kasutaja otsus pärast evali). Muudetud ainult `llama-server-hand.service` `-m`/`--mmproj` → `kurrent-20261207`; teenus + `reocr_vutt` juhis jääb V7 (eval jooksis `--prompt kurrent_v7`). Repo unit-koopia oli vananenud (20261009) — sünkroonitud. v7 GGUF tagasiteeks alles (§1). Jälgida: kantiana 495 tüüpi vahelejäetud lõik tootmises. LOSS 500efa5.
 - 07.12: ulatus kokku lepitud, §3.4n loodud. Snapshot `20261207T011502Z` (`~/vutt-backups` → `/data/backups/vutt`).
   Järgmine: etapp 1.
 - 07.12: **etapp 1 tehtud.** `kurrent_kuju.py` (yhtlusta, u_kaar, toimetaja_valja, vutt_kurrendiks, fw_kuju) +
