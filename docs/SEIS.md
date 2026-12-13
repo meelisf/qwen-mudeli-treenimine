@@ -940,6 +940,17 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
 - 07.12: `build_kurrent_v8.py` kirjutatud (etapp 4 skript). Ootel: piltide allalaadimine (Frauen/Fanny), v7 mudelikontroll,
   piste.html-id → kasutaja ülevaatus → `KINNITATUD` + `jata.txt` → ehitus.
 
+### 3.4o v9 kandidaadid (alates 13.12.2026)
+
+Taust: Riksarkiveti OOD-test (`scripts/riks_ood_eval.py`, `data/riks_ood/`): v8 13,3 % vs Riks 9,6 % korpuse CER;
+nõrk 18.–19. saj rootsi käekiri (1723 33 %, 1824 30 %), 1654/1679 meie parem. Rootsi vihje juhises ei aita.
+
+| allikas | olek | märkus |
+|---|---|---|
+| `fin_kohtud` (SSamDav/finnish-court-records-sub500, CC BY 4.0) | **ehitatud + piste OK (kasutaja 13.12)** — v9-sse | `scripts/fin_kohtud_gt.py`; 548 kärbet / ~22 900 rida, holdout 4 dok (89). Rootsi + soome, 1850–70. gt_kontroll v8 mediaan-CER 11,0 %. Ehitaja parandused pistest: `table_2` välja, ≥ 8 kõrvuti põhirida välja (märgistamata tabelid/allkirjad), vahetatud PAGE mõõdud, paragraph-tüüpi veeris → `<m>`. GT-s üksikuid toore HTR-i jälgi (förvaetningen, builjadt) — kasutaja hinnang: talutav |
+| Riks `frihetstidens_utskottshandlingar`, `goteborgs_poliskammare_fore_1900` | ootab Riksarkiveti vastust (kiri 14.12) | page-level ehitaja tegemata; Göteborg kvoodiga |
+| saksa sarjade kvoot (≤ 1500 lk sarja kohta) | kasutaja otsus ootel | §3.4m |
+
 ### 3.5 Retsept, kui vaja korrata
 
 **Praegu (v5, v7): Rocket H200**, `train_v7.sbatch` (= v5 retsept, `--data-dir=data/kurrent_v7`, §3.4g/k). Allolev
