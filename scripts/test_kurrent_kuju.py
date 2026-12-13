@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from kurrent_kuju import fw_kuju, toimetaja_valja, u_kaar, vutt_kurrendiks, yhtlusta  # noqa: E402
+from kurrent_kuju import fw_kuju, poolitus, toimetaja_valja, u_kaar, vutt_kurrendiks, yhtlusta  # noqa: E402
 
 
 def test_taitekriips_rea_lopus():
@@ -70,6 +70,34 @@ def test_fw_kuju():
     assert fw_kuju("33\na\n34\nb\n35") == ("33\na\n34\nb\n35", 0)   # nummerdus, mitte lehenumber
     assert fw_kuju("1765\nText") == ("1765\nText", 0)               # aastaarv
     assert fw_kuju("<fw>3</fw>\nText") == ("<fw>3</fw>\nText", 0)
+
+
+def test_poolitus():
+    P = lambda t: poolitus(t)[0]
+    assert P("Ihre Ent-\nfernung ist") == "Ihre Ent¬\nfernung ist"
+    assert P("Druck=\nschriften") == "Druck¬\nschriften"
+    assert P("ver⸗\nlesen") == "ver¬\nlesen"
+    assert P("Pfar¬\nrer") == "Pfar¬\nrer"                          # juba õige
+    assert P("Herrar Bergs-\nRåder") == "Herrar Bergs¬\nRåder"         # suurtäht samuti (tava: Kosten¬ / Verschlag)
+    assert P("Senats-\nund Facultäts") == "Senats¬\nund Facultäts"
+    assert P("Seite 12-\n14") == "Seite 12-\n14"                     # number ees: ei ole tähe järel
+    assert P("Vale-") == "Vale¬"                                       # lehe lõpp: poolitus järgmisele lehele
+    assert P("Summa —\nweiter") == "Summa —\nweiter"                 # täitekriips
+    assert poolitus("a Ge-\nRicht\nb Ent-\nfernung\nVale-")[1] == {"suur": 1, "väike": 1, "puudu": 1}
+
+
+def test_poolitus_veeris():
+    # <m> jätk on järgmine <m>; põhirea jätk hüppab veerisest üle
+    assert P_("<m>Vide Pic-</m>\n<m>rium in</m>") == "<m>Vide Pic¬</m>\n<m>rium in</m>"
+    assert P_("dem Ge-\n<m>Nota</m>\n<fw>12</fw>\nricht") == "dem Ge¬\n<m>Nota</m>\n<fw>12</fw>\nricht"
+    assert P_("<m>Hl Landt-</m>\nRichter\n<m>richter,</m>") == "<m>Hl Landt¬</m>\nRichter\n<m>richter,</m>"
+    assert P_("dem Ge-\n<m>nota</m>\nRicht") == "dem Ge¬\n<m>nota</m>\nRicht"
+    assert P_("<add>ein-</add>\nfach") == "<add>ein¬</add>\nfach"
+    assert P_("<add>xx</add> Ent-\n<add>yy</add> fernung") == "<add>xx</add> Ent¬\n<add>yy</add> fernung"
+
+
+def P_(t):
+    return poolitus(t)[0]
 
 
 if __name__ == "__main__":

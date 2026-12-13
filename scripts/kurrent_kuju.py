@@ -12,6 +12,8 @@ Kaks kihti:
   * ÜHINE (build_kurrent_v8 rakendab KÕIGILE ridadele, ka v7 baasile):
       yhtlusta(t)         — ſ → s, rea lõpu täitekriips → —, HTML-olemid lahti, rea lõpu tühik maha
       fw_kuju(t)          — lehenumber → <fw> (v7 reegel, muutmata)
+      poolitus(t)         — v9: tähe järel rea lõpu -/=/⸗ → ¬ tingimusteta, nagu gt-stiil (välisülevaatus
+                            13.12: v7 pärandis 7431 lehte allika tavaga, nt bergskollegium_rel 16 185 „-")
 
 Juhis (KURRENT_INSTRUCTION_V7) jääb v8-s samaks: täitekriipsust ta ei räägi, seega ei ole vastuolu.
 
@@ -97,6 +99,38 @@ def yhtlusta(t):
     t = t.replace("ſ", "s")
     t = re.sub(r"[ \t]+$", "", t, flags=re.M)
     return TAITEKRIIPS.sub(lambda m: m.group(1) + "—", t)
+
+
+# --- poolitus (v9, 13.12.2026; gt-stiil.md: poolitus rea lõpus = ¬) -------------------------------
+
+# Tähe järel rea lõpus -, = või ⸗, võimalik sulgev </m> / </add> järel.
+_POOL = re.compile(r"(?<=[^\W\d_])[-=⸗]((?:</(?:m|add)>)*)$", re.M)
+_ALGUS = re.compile(r"^(?:\s|<[^>]+>)*")
+
+
+def _liik(rida):
+    r = rida.lstrip()
+    return "m" if r.startswith("<m>") else ("fw" if r.startswith("<fw>") else "p")
+
+
+def poolitus(t):
+    """Rea lõpu poolitus tähe järel → ¬, TINGIMUSTETA (gt-stiil; nii on ehitatud kõik ¬-allikad: ka
+    suurtähelise jätkuga liitsõna „Kosten¬ / Verschlag", „Brüder¬ / Kirche" ja lehe viimane rida).
+    → (uus tekst, Counter jätkurea liigi järgi — aruandeks: väike / suur / muu / puudu).
+
+    Jätkurida = järgmine SAMA liiki rida (<m> → <m>; põhirida → põhirida, veeris ja <fw> vahelt vahele)."""
+    from collections import Counter
+    L = t.split("\n"); st = Counter()
+    for i, l in enumerate(L):
+        m = _POOL.search(l)
+        if not m:
+            continue
+        liik = _liik(l)
+        j = next((k for k in range(i + 1, len(L)) if _liik(L[k]) == liik), None)
+        jatk = L[j][_ALGUS.match(L[j]).end():] if j is not None else ""
+        st["puudu" if j is None else "väike" if jatk[:1].islower() else "suur" if jatk[:1].isupper() else "muu"] += 1
+        L[i] = l[:m.start()] + "¬" + m.group(1)
+    return "\n".join(L), st
 
 
 # --- lehenumber (v7 reegel, toodud build_kurrent_v7-st muutmata) ---------------------------------
