@@ -19,21 +19,14 @@ kärbe suurema lahutusvõime ja katse mõõdaks kaht asja korraga). Varjestus: r
 
   venv/bin/python -I scripts/konteksti_katse.py ehita         # → data/konteksti_katse/{plaan.json, pildid/}
   venv/bin/python -I scripts/konteksti_katse.py jooksuta [--endpoint URL] [--paralleel 4]  # jätkatav
-  venv/bin/python -I scripts/konteksti_katse.py hinda         # → kokkuvote.md
+  ~/.venvs/vutt-bench/bin/python scripts/konteksti_katse.py hinda   # → kokkuvote.md (edlib)
 """
 import base64, collections, csv, glob, io, json, re, statistics, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import pyarrow.parquet as pq
-from PIL import Image, ImageDraw
-
 sys.path.insert(0, "scripts")
-import fin_kohtud_gt as F                                   # noqa: E402
-from imaging import fit_to_grid                             # noqa: E402
-from prompt import KURRENT_INSTRUCTION_V7                   # noqa: E402
-
-Image.MAX_IMAGE_PIXELS = None
+# Rasked impordid funktsioonides: `hinda` jookseb ~/.venvs/vutt-bench all (edlib; pyarrow-t ega PIL-i seal pole).
 O = Path("data/konteksti_katse")
 FK = Path("data/fin_kohtud")
 TING = ["A", "A_mask", "B", "C10", "D5", "E1", "E1_natiiv"]
@@ -45,6 +38,11 @@ def tykid(n, k):
 
 
 def ehita():
+    import pyarrow.parquet as pq
+    from PIL import Image, ImageDraw
+    import fin_kohtud_gt as F
+    from imaging import fit_to_grid
+    Image.MAX_IMAGE_PIXELS = None
     hold = {l.strip() for l in open(FK / "holdout.txt") if l.strip()}
     karbe = {r["pilt"]: r for r in csv.DictReader(open(FK / "karped.tsv", encoding="utf-8"), delimiter="\t")}
     (O / "pildid").mkdir(parents=True, exist_ok=True)
@@ -105,6 +103,8 @@ def ehita():
 
 
 def uri(fail):
+    from PIL import Image
+    from imaging import fit_to_grid
     with Image.open(fail) as im:
         p = fit_to_grid(im.convert("RGB"), resample=Image.LANCZOS)
         b = io.BytesIO(); p.save(b, "PNG", optimize=False)
@@ -112,6 +112,7 @@ def uri(fail):
 
 
 def jooksuta(endpoint, paralleel):
+    from prompt import KURRENT_INSTRUCTION_V7
     plaan = json.loads((O / "plaan.json").read_text(encoding="utf-8"))
     out = O / "valjund.jsonl"
     tehtud = {json.loads(l)["fail"] for l in open(out, encoding="utf-8")} if out.exists() else set()
