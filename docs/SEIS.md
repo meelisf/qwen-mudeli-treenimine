@@ -951,6 +951,13 @@ nõrk 18.–19. saj rootsi käekiri (1723 33 %, 1824 30 %), 1654/1679 meie parem
 | Riks `frihetstidens_utskottshandlingar`, `goteborgs_poliskammare_fore_1900` | ootab Riksarkiveti vastust (kiri 14.12) | page-level ehitaja tegemata; Göteborg kvoodiga |
 | saksa sarjade kvoot (≤ 1500 lk sarja kohta) | kasutaja otsus ootel | §3.4m |
 
+**13.12 välisülevaatus** (`docs/kurrent-v8-ulevaatus-20261213.md`) → tehtud: poolituse ühtlustus `kurrent_kuju.poolitus`
+(tingimusteta nagu gt-stiil; piste `data/poolitus_piste.html` kasutaja OK 13.12), `build_kurrent_v9.py`.
+**`data/kurrent_v9` (→ `/data/datasets/kurrent_v9`) EHITATUD 13.12: 23 087 lk, holdout 452 (v8 363 + fin_kohtud 89),
+topelt 0/0**, MANIFEST.json (git a39018b). Poolitus 7430 lehte / 43 183 rida; Svea „<"-jäänuk 15 lk; BAASI_JATA 1 Leibniz.
+Log `logs/build-kurrent-v9-20261213.log`. Pooleli: evali korratavus (`eval_korratavus.sh`), konteksti katse
+(`konteksti_katse.py`), Riksi vastus, saksa kvoot. v8 vs v9 eval: mõlemad v9 holdouti (uue GT) vastu.
+
 ### 3.5 Retsept, kui vaja korrata
 
 **Praegu (v5, v7): Rocket H200**, `train_v7.sbatch` (= v5 retsept, `--data-dir=data/kurrent_v7`, §3.4g/k). Allolev
