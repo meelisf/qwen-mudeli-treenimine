@@ -28,6 +28,32 @@ Kõik andmestikud on töödeldud `data/kurrent/` formaati: JPEG pildid + `metada
 
 ---
 
+## Litsentsid — kurrent v8 (kontrollitud 2026-12-13)
+
+Mudeli avaldamiseks (HF). Allikas: `docs/allikad-register.tsv` (`litsents`), käsitsi kontrollitud väärtused
+skriptis `scripts/allikad_otsing.py` → `LITSENTS_KASITSI`. Vastuolu korral kehtib rangem.
+
+| Litsents | v8 allikad (lk) | Märkus |
+|---|---|---|
+| CC0 / avalik | ra_et 1460, sbb_frauen 173, senatsprotokolle 151 (ubtue/Ground-Truth) | — |
+| MIT | xix_read_* ~5600 + kurrent_xix_zurich 1, aaeb 1578, bullinger 634, koenigsfelden 29 (dh-unibe), hanse XVI 1106 + XVII 1260 (fgho) | HF-i kaart |
+| CC BY 4.0 | leibniz 275, read_bozen 384, sbb_fanny 105, dta_kosmos 2448, dta_geusau 696 | DTA: TEI `<licence>` |
+| CC BY 2.0 (märgendus) | fondue_de18 51 | pildid „kuuluvad digiraamatukogudele" |
+| **CC BY-SA 4.0** | mkn_herrnhut 583 (LICENSE.md; README ütleb PDM 1.0), dta_sanders 361 | ShareAlike |
+| **CC BY-NC 4.0** | gwalther_1540 142 | repo LICENSE; HTR-United ütleb CC BY |
+| **CC BY-NC 3.0 DE** | dta_sanders: schliemann2_1881 6 | ainus NC-kiri Sandersi hulgas |
+| **CC BY-NC-SA 4.0** | dresdner_1665 157 | Zenodo 14356190 |
+| **märkimata** | Riksarkivet 7 × `_seg` ≈ 3255 | HF kaart ja laadimisskript ilma litsentsita; küsida |
+| oma | truk_vutt 995, vutt_kasikiri 72, vutt_vennaste 190, vutt_horedad 27, vasar_jbc88t 32, jogever_ilias 232 | TÜ raamatukogu |
+| oma pilt + avalik editsioon | kantiana_vutt 388 (AA X–XII, korpora.org), klinger_vutt 155 (Rieger) | korpora.org tingimusi lehel pole |
+
+NC kokku 305 lk (1,4 %): gwalther, dresdner_1665, sanders_schliemann2. Ilma nendeta ja Riksarkiveti vastusega
+oleks rangeim tingimus CC BY-SA.
+
+Trükimudel (`print-base-r64-mi-vl-20261102`, logi `train-print-f-3327919`): `data/vutt` (VUTT Valmis) +
+`data/lehekyljed` `--valitud-lehekyljed` (Gezeliuse leksikon 21–440 = 420 lk, Gezelius/Comenius Ianua 273 lk;
+PUT 132 / Helleno-Nordica, PI J. Päll). Väliseid andmestikke ei ole.
+
 ## Andmestikud
 
 ### 1. kurrent_xix — 8 000 lk
@@ -36,7 +62,7 @@ Kõik andmestikud on töödeldud `data/kurrent/` formaati: JPEG pildid + `metada
 **Periood:** XIX sajand  
 **Stiil:** Saksa Kurrent, XIX sajandi kantseleikirjutus  
 **Formaat:** Parquet (PIL pildid + PAGE XML string)  
-**Litsents:** CC BY 4.0  
+**Litsents:** MIT (HF-i kaart, kontrollitud 13.12; varem siin ekslikult CC BY 4.0)  
 **Skript:** `scripts/build_kurrent_dataset.py`  
 **Märkus:** 33 projekti, max 250 lk/projekt. Domineerib praeguses andmestikus (48%).
 
@@ -48,7 +74,7 @@ Kõik andmestikud on töödeldud `data/kurrent/` formaati: JPEG pildid + `metada
 **Periood:** XIV–XVII sajand  
 **Stiil:** Varane Kurrent, gooti kirjutus  
 **Formaat:** Parquet  
-**Litsents:** CC BY 4.0  
+**Litsents:** MIT (HF-i kaart, kontrollitud 13.12; varem siin ekslikult CC BY 4.0)  
 **Skript:** `scripts/build_kurrent_dataset.py --dataset dh-unibe/image-text_aaeb-xiv-xvii`
 
 ---
@@ -59,7 +85,7 @@ Kõik andmestikud on töödeldud `data/kurrent/` formaati: JPEG pildid + `metada
 **Periood:** XVI sajand  
 **Stiil:** Humanistlik kirjutus, Kurrent, Bullinger-Briefwechsel  
 **Formaat:** Parquet  
-**Litsents:** CC BY 4.0  
+**Litsents:** MIT (HF-i kaart, kontrollitud 13.12; varem siin ekslikult CC BY 4.0)  
 **Skript:** `scripts/build_kurrent_dataset.py --dataset dh-unibe/image-text_bullinger-autoren`
 
 ---
@@ -153,7 +179,7 @@ Kõik andmestikud on töödeldud `data/kurrent/` formaati: JPEG pildid + `metada
 **Periood:** XIX sajand  
 **Stiil:** Saksa Kurrent  
 **Formaat:** Parquet  
-**Litsents:** CC BY 4.0  
+**Litsents:** MIT (HF-i kaart, kontrollitud 13.12; varem siin ekslikult CC BY 4.0)  
 **Skript:** `scripts/build_kurrent_dataset.py --dataset dh-unibe/image-text_koenigsfelden-adhr-colmar`
 
 ---

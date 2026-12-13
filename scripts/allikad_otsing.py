@@ -13,6 +13,7 @@ või „ebaoluline". Tase (leht/rida/?) andmestiku kaardi ja nime järgi; reapõ
 treenime terveid lehti, read ei sobi). Olekud: kasutusel, tagasi, ootel, meeles (sobib, aga praegu mitte — nt taani keel), vaadatud (käsitsi, otsus
 kirjata), uus, ebaoluline.
 Käsitsi muudetakse registris AINULT veerge `olek` ja `põhjus` (TSV); skript ülejäänut uuendab.
+Kontrollitud litsents käib skripti `LITSENTS_KASITSI`-sse (muidu kirjutab automaatväli selle üle).
 
   python3 scripts/allikad_otsing.py              # uuenda docs/allikad-register.tsv, prindi uued
   python3 scripts/allikad_otsing.py --kuiv       # ainult prindi
@@ -60,7 +61,11 @@ KASUTUSEL = {
     "hf:Riksarkivet/bergskollegium_advokatfiskalskontoret_seg": "kurrent: bergskollegium_adv_seg",
     "hf:Rahvusarhiiv/et_handwriting_complete": "kurrent v7: ra_et (kärbitud, scripts/ra_et_gt.py)",
     "hf:DenisaBumba/htr_leibniz_dataset_v1": "kurrent: leibniz_clean/val",
-    "htru:10.5281/zenodo.15303243": "kurrent: dresdner_1665",
+    # 13.12: võti oli vale (15303243 = Hofdiarium 1673; dresdner_1665 = 14356190) ja kuju ei klappinud htru-ID-ga
+    "htru:https://doi.org/10.5281/zenodo.14356190": "kurrent: dresdner_1665",
+    "hf:fgho/hanse-kurrent-xvii-rawxml": "kurrent: hanse_kurrent_xvii",
+    "url:github:ubtue/ground-truth": "kurrent: senatsprotokolle",
+    "htru:https://zenodo.org/record/4780947#.YhN5pVvMLUQ": "kurrent: gwalther_1540",
 }
 TAGASI = {
     "hf:Riksarkivet/frihetstidens_utskottshandlingar_seg": "tühjad transkriptsioonid (segmenteeritud, transkribeerimata)",
@@ -70,6 +75,36 @@ TAGASI = {
         "taani keel võib segada; kasutatav ainult kurrendiperiood 1841–1880 eraldatuna",
     "hf:Rahvusarhiiv/et_handwriting_recognition": "reatasemel, sama materjal mis et_handwriting_complete",
     "hf:Rahvusarhiiv/et_handwriting_segmentation": "segmenteerimine, sama materjal mis et_handwriting_complete",
+}
+
+# Käsitsi kontrollitud litsentsid (13.12, mudeli avaldamiseks). Kirjutavad üle HF/HTR-Unitedi/Zenodo
+# automaatse välja, mis on siin puudu või vale. Allikas sulgudes; vastuolu korral kehtib rangem.
+_RIKS = "märkimata (HF kaart ja laadimisskript ilma litsentsita; Riksarkiveti oma mudelid samal andmel " \
+        "Apache-2.0) — küsida Riksarkivetilt [13.12]"
+LITSENTS_KASITSI = {
+    "hf:Riksarkivet/bergskollegium_advokatfiskalskontoret_seg": _RIKS,
+    "hf:Riksarkivet/bergskollegium_relationer_och_skrivelser_seg": _RIKS,
+    "hf:Riksarkivet/gota_hovratt_seg": _RIKS,
+    "hf:Riksarkivet/jonkopings_radhusratts_och_magistrat_seg": _RIKS,
+    "hf:Riksarkivet/krigshovrattens_dombocker_seg": _RIKS,
+    "hf:Riksarkivet/svea_hovratt_seg": _RIKS,
+    "hf:Riksarkivet/trolldomskommissionen_seg": _RIKS,
+    "url:github:bertsky/mkn-kurrent-gt": "CC-BY-SA-4.0 (repo LICENSE.md; README ütleb PublicDomainMark 1.0 — "
+                                          "vastuolu, kehtib rangem) [13.12]",
+    "url:github:fondue-htr/fondue-de-mss-18": "CC-BY-2.0 märgendus (README; pildid kuuluvad digiraamatukogudele) [13.12]",
+    "htru:https://zenodo.org/record/4780947#.YhN5pVvMLUQ": "CC-BY-NC-4.0 (repo LICENSE; HTR-United CC-BY 4.0, Zenodo "
+                                                            "other-open — kehtib rangem) [13.12]",
+    "url:github:ubtue/ground-truth": "CC0-1.0 (Senatsprotokolle/README.md) [13.12]",
+    "url:dta:kosmos": "CC-BY-4.0 (kõigi 9 TEI <licence>) [13.12]",
+    "url:dta:geusau": "CC-BY-4.0 (TEI <licence>) [13.12]",
+    "url:dta:sanders": "CC-BY-SA-4.0 (171 kirja TEI <licence>); sanders_schliemann2_1881 CC-BY-NC-3.0-DE "
+                       "(v8-s 6 lk) [13.12]",
+    "oma:vutt": "oma (TÜ raamatukogu: skaneeringud + inimkinnitatud transkriptsioon)",
+    "oma:kantiana": "pildid oma (VUTT); tekst Kant AA X–XII 2. trükk (1922, avalik) korpora.org kaudu, "
+                    "VUTT-is parandatud; korpora.org kasutustingimusi lehel ei ole [13.12]",
+    "oma:klinger": "pildid oma (VUTT); tekst Riegeri editsioon (19. saj, avalik), VUTT-is parandatud",
+    "oma:jogever_ilias": "oma (VUTT-i varasem Transkribuse töö)",
+    "oma:gezelius": "TÜ projektid PUT 132 / Helleno-Nordica (PI J. Päll) — avaldamisel kooskõlastada",
 }
 
 
@@ -347,6 +382,9 @@ def main():
     # registris olnud, aga seekord leidmata (kustutatud / otsing ei leia) — jääb alles
     nahtud = {k["id"] for k in kirjed}
     kirjed += [dict(v) for i, v in vana.items() if i not in nahtud]
+    for k in kirjed:
+        if k["id"] in LITSENTS_KASITSI:
+            k["litsents"] = LITSENTS_KASITSI[k["id"]]
     jrk = {"uus": 0, "ootel": 1, "meeles": 2, "kasutusel": 3, "tagasi": 4, "vaadatud": 5, "ebaoluline": 6}
     kirjed.sort(key=lambda k: (jrk.get(k["olek"], 9), -int(k["skoor"] or 0), k["id"]))
     if not kuiv:
