@@ -45,7 +45,7 @@ def tykid(n, k):
 
 
 def ehita():
-    hold = {Path(l.strip()).name for l in open(FK / "holdout.txt") if l.strip()}
+    hold = {l.strip() for l in open(FK / "holdout.txt") if l.strip()}
     karbe = {r["pilt"]: r for r in csv.DictReader(open(FK / "karped.tsv", encoding="utf-8"), delimiter="\t")}
     (O / "pildid").mkdir(parents=True, exist_ok=True)
     plaan, valja = [], collections.Counter()
@@ -146,15 +146,8 @@ def norm(t):
 
 
 def lev(a, b):
-    if len(a) < len(b):
-        a, b = b, a
-    eel = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        cur = [i]
-        for j, cb in enumerate(b, 1):
-            cur.append(min(eel[j] + 1, cur[j - 1] + 1, eel[j - 1] + (ca != cb)))
-        eel = cur
-    return eel[-1]
+    import edlib                     # ~/.venvs/vutt-bench (põhi-venv-is pole)
+    return edlib.align(a, b)["editDistance"] if a or b else 0
 
 
 def hinda():
