@@ -19,8 +19,9 @@ parem leht), `marginalia`, `page-number`, `table`. Seega geomeetrilist rühmitus
 
 Välja (iga põhjus loendatakse, `valja.tsv`):
 - olek ≠ GT (IN_PROGRESS, 98 lk);
-- `table` regioon lehel (gt-stiil: tabelid välja);
+- `table` / `table_2` regioon lehel (gt-stiil: tabelid välja; `table_2` = parema lehe tabel, 13.12 parandus);
 - `gap` märgend mõnel real (GT-st puudub loetamatu tekst → õpetaks vahele jätma);
+- ≥ --max-korval (8) kõrvuti asetsevat põhirida: märgistamata tabel või kõrvuti allkirjad;
 - tühi põhitekst.
 `unclear` jääb (transkribeerija lugem on olemas).
 
@@ -141,16 +142,36 @@ def keskel(poly):
     return (min(ys) + max(ys)) / 2
 
 
-def lehe_tekst(regs):
+def korvuti_ridu(read):
+    """Põhiteksti read, millel on samal kõrgusel (y-kattuvus ≥ 50 %) horisontaalselt eraldi kõrvalrida.
+    Märgistamata tabel (Iitin_1856-1858_17_a) ja kõrvuti allkirjad (Juvan_1862-1865_14_a) annavad ≥ 8;
+    proosa 0–6 (13.12, 589 kärbet)."""
+    k = []
+    for _, p in read:
+        xs = [x for x, _ in p]; ys = [y for _, y in p]
+        k.append((min(xs), min(ys), max(xs), max(ys)))
+    n = 0
+    for i, a in enumerate(k):
+        for j, b in enumerate(k):
+            if i != j and min(a[3], b[3]) - max(a[1], b[1]) >= 0.5 * min(a[3] - a[1], b[3] - b[1]) \
+                    and (a[2] < b[0] or b[2] < a[0]):
+                n += 1; break
+    return n
+
+
+def lehe_tekst(regs, max_korval=8):
     """→ (read[str], loend{fw, m, add}) või (None, põhjus)."""
     pohi = [r for r in regs if r["tyyp"] in ("paragraph", "paragraph_2")]
     marg = [r for r in regs if r["tyyp"] == "marginalia"]
     nr = [r for r in regs if r["tyyp"] == "page-number"]
     muu = [r for r in regs if r["tyyp"] not in ("paragraph", "paragraph_2", "marginalia", "page-number")]
     if muu:
-        pohi += [r for r in muu if r["tyyp"] != "table"]          # tundmatu tüüp → põhitekst (loendatakse)
+        pohi += [r for r in muu if not r["tyyp"].startswith("table")]          # tundmatu tüüp → põhitekst (loendatakse)
     if not any(r["read"] for r in pohi):
         return None, "põhitekst tühi"
+    kr = korvuti_ridu([rl for r in pohi for rl in r["read"]])
+    if kr >= max_korval:
+        return None, f"kõrvuti read ≥ {max_korval} (märgistamata tabel / allkirjad)"
     loend = collections.Counter()
     read = []                                                     # (keskkõrgus, tekst)
     for r in pohi:
@@ -189,6 +210,7 @@ def main():
     ap.add_argument("--holdout-dok", type=int, default=4)
     ap.add_argument("--varu", type=float, default=0.006, help="kärpevaru, osa pildi pikemast küljest")
     ap.add_argument("--seed", type=int, default=3407)
+    ap.add_argument("--max-korval", type=int, default=8, help="kõrvuti põhiridu, millest alates kärbe välja")
     ap.add_argument("--limit", type=int)
     a = ap.parse_args()
     O = Path(a.valja); (O / "images").mkdir(parents=True, exist_ok=True); (O / "ulevaade").mkdir(exist_ok=True)
@@ -210,7 +232,7 @@ def main():
         olek, W, H, regs = loe(r["alto"])
         if olek != "GT":
             valja.append((fn, "", f"olek {olek}")); continue
-        if any(x["tyyp"] == "table" for x in regs):
+        if any(x["tyyp"].startswith("table") for x in regs):            # ka „table_2" (parem leht)
             valja.append((fn, "", "tabel")); continue
         if any(x["gap"] for x in regs):
             valja.append((fn, "", "gap (GT-st puudub tekst)")); continue
@@ -218,7 +240,7 @@ def main():
         s = im.width / W
         varu = a.varu * max(W, H)
         for nimi, lregs, (xmin, xmax) in lehed(regs):
-            read, loend = lehe_tekst(lregs)
+            read, loend = lehe_tekst(lregs, a.max_korval)
             if read is None:
                 valja.append((fn, nimi, loend)); continue
             xs = [p for x in lregs for p in (x["kast"][0], x["kast"][2])]
