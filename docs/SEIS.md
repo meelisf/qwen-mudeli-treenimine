@@ -942,7 +942,7 @@ Katkemisel: `sbatch train_v8.sbatch --resume`. Tähtaeg on **töö jooksnud**, m
 
 ### 3.4o v9 kandidaadid (alates 13.12.2026)
 
-Taust: Riksarkiveti OOD-test (`scripts/riks_ood_eval.py`, `data/riks_ood/`): v8 13,3 % vs Riks 9,6 % korpuse CER;
+Taust: Riksarkiveti OOD-test (`scripts/riks_ood_eval.py`, `data/riks_ood/`): v8 15,9 % vs Riks 9,6 % (18 arhiivi lihtkeskmine; meie korpuse CER 13,3 % ei ole Riksi arvuga võrreldav — parandus 13.12 ülevaatusest);
 nõrk 18.–19. saj rootsi käekiri (1723 33 %, 1824 30 %), 1654/1679 meie parem. Rootsi vihje juhises ei aita.
 
 | allikas | olek | märkus |
