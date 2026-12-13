@@ -75,11 +75,15 @@ def data_uri(baidid: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+KEELEVIHJE = "\n\nThe text in this image is Swedish (early modern Swedish orthography). Do not read it as German."
+PROMPT = KURRENT_INSTRUCTION_V7
+
+
 def paring(endpoint: str, baidid: bytes) -> str:
     keha = json.dumps({
         "model": "kurrent",
         "messages": [{"role": "user", "content": [
-            {"type": "text", "text": KURRENT_INSTRUCTION_V7},
+            {"type": "text", "text": PROMPT},
             {"type": "image_url", "image_url": {"url": data_uri(baidid)}},
         ]}],
         "max_tokens": 512,          # üks rida; pikem väljund = hallutsinatsioon, lõigatakse
@@ -133,7 +137,13 @@ def main():
     ap.add_argument("--parallel", type=int, default=3)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--kokkuvote", action="store_true")
+    ap.add_argument("--keelevihje", action="store_true", help="lisa juhise lõppu KEELEVIHJE (katse 13.12)")
+    ap.add_argument("--arhiivid", help="komaga eraldatud arhiivid (nt 1824_H0000743); vaikimisi kõik")
     a = ap.parse_args()
+    global PROMPT
+    if a.keelevihje:
+        PROMPT = KURRENT_INSTRUCTION_V7 + KEELEVIHJE
+    valik = set(a.arhiivid.split(",")) if a.arhiivid else None
 
     valja = Path("data/riks_ood") / a.silt
     valja.mkdir(parents=True, exist_ok=True)
@@ -142,7 +152,7 @@ def main():
         tehtud = set()
         if jsonl.exists():
             tehtud = {json.loads(x)["voti"] for x in jsonl.read_text(encoding="utf-8").splitlines() if x.strip()}
-        too = [r for r in ridu() if r[0] not in tehtud]
+        too = [r for r in ridu() if r[0] not in tehtud and (valik is None or r[1] in valik)]
         if a.limit:
             too = too[:a.limit]
         print(f"tehtud {len(tehtud)}, ees {len(too)}", flush=True)
