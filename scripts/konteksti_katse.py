@@ -7,7 +7,7 @@ Valim: fin_kohtud holdout (89 kärbet, 4 dokumenti, mudel pole näinud), ainult 
 
 Tingimused:
   A        ehitaja kärbe (nagu treeningus/evalis: põhitekst + veeris + lehenumber)
-  A_mask   kõik põhiread, väljaspool ridade polügoone paberivärv (varjestuse mõju eraldi)
+  A_mask   kõik põhiread ilma veerise/lehenumbrita (--riba: põhiteksti ristkülik; muidu polügoonivarjestus)
   B        pool lehte (põhiread kahes osas), varjestatud
   C10      10 järjestikust rida, varjestatud
   D5       5 rida, varjestatud
@@ -17,7 +17,7 @@ Kõik peale E1_natiiv skaleeritakse SAMA teguriga, mille fit_to_grid annab tingi
 kärbe suurema lahutusvõime ja katse mõõdaks kaht asja korraga). Varjestus: ridade polügoonid laiendatud
 ~15 % rea kõrgusest — naaberridade tähed ei ulatu sisse.
 
-  venv/bin/python -I scripts/konteksti_katse.py ehita         # → data/konteksti_katse/{plaan.json, pildid/}
+  venv/bin/python -I scripts/konteksti_katse.py ehita [--riba]  # → data/konteksti_katse[_riba]/{plaan.json, pildid/}
   venv/bin/python -I scripts/konteksti_katse.py jooksuta [--endpoint URL] [--paralleel 4]  # jätkatav
   ~/.venvs/vutt-bench/bin/python scripts/konteksti_katse.py hinda   # → kokkuvote.md (edlib)
 """
@@ -27,7 +27,11 @@ from pathlib import Path
 
 sys.path.insert(0, "scripts")
 # Rasked impordid funktsioonides: `hinda` jookseb ~/.venvs/vutt-bench all (edlib; pyarrow-t ega PIL-i seal pole).
-O = Path("data/konteksti_katse")
+RIBA = "--riba" in sys.argv
+# --riba: ristkülikriba baasjoonte järgi (ülal 0,8 reavahet, all 0,35), varjestuseta. Esimene versioon (polügooni-
+# varjestus, data/konteksti_katse) lõikas alapikendused ära (Transkribuse polügoonid on x-kõrguse peal: lag → laa,
+# by → 64) ja A_mask oli 16,7 % vs A 4,2 % — mõõtis varjestust, mitte konteksti (14.12).
+O = Path("data/konteksti_katse_riba" if RIBA else "data/konteksti_katse")
 FK = Path("data/fin_kohtud")
 TING = ["A", "A_mask", "B", "C10", "D5", "E1", "E1_natiiv"]
 MAX_TOK = {"A": 4096, "A_mask": 4096, "B": 4096, "C10": 1024, "D5": 512, "E1": 256, "E1_natiiv": 256}
@@ -43,7 +47,7 @@ def ehita():
     import fin_kohtud_gt as F
     from imaging import fit_to_grid
     Image.MAX_IMAGE_PIXELS = None
-    hold = {l.strip() for l in open(FK / "holdout.txt") if l.strip()}
+    hold = {Path(l.strip()).name for l in open(FK / "holdout.txt") if l.strip()}
     karbe = {r["pilt"]: r for r in csv.DictReader(open(FK / "karped.tsv", encoding="utf-8"), delimiter="\t")}
     (O / "pildid").mkdir(parents=True, exist_ok=True)
     plaan, valja = [], collections.Counter()
@@ -81,9 +85,23 @@ def ehita():
                 jaotus = {"A_mask": [list(range(len(read)))], "B": tykid(len(read), (len(read) + 1) // 2),
                           "C10": tykid(len(read), 10), "D5": tykid(len(read), 5), "E1": tykid(len(read), 1),
                           "E1_natiiv": tykid(len(read), 1)}
+                alus = [y * s for y in pohi[0]["alus"]]
+                vahe = statistics.median([b - a for a, b in zip(alus, alus[1:]) if b > a] or [korgus * 2])
                 for ting, grupid in jaotus.items():
                     leht["tykid"][ting] = []
                     for gi, g in enumerate(grupid):
+                        if RIBA:
+                            pts = [p for i in g for p in polyd[i]]
+                            bx0 = max(0, int(min(x for x, _ in pts)) - pad); bx1 = min(im.width, int(max(x for x, _ in pts)) + pad)
+                            by0 = max(0, int(min(alus[i] for i in g) - 0.8 * vahe))
+                            by1 = min(im.height, int(max(alus[i] for i in g) + 0.35 * vahe))
+                            tk = im.crop((bx0, by0, bx1, by1))
+                            if ting != "E1_natiiv":
+                                tk = tk.resize((max(1, round(tk.width * tegur)), max(1, round(tk.height * tegur))), Image.LANCZOS)
+                            fn = O / "pildid" / f"{Path(pilt).stem}__{ting}_{gi:03d}.png"
+                            tk.save(fn)
+                            leht["tykid"][ting].append({"fail": str(fn), "read": g})
+                            continue
                         pts = [p for i in g for p in polyd[i]]
                         bx0 = max(0, int(min(x for x, _ in pts)) - pad); by0 = max(0, int(min(y for _, y in pts)) - pad)
                         bx1 = min(im.width, int(max(x for x, _ in pts)) + pad); by1 = min(im.height, int(max(y for _, y in pts)) + pad)
@@ -174,7 +192,7 @@ def hinda():
             rid.append(f"| {t} | {len(lehe)} | {n} | {vigu / marke:.2%} | {statistics.median(lehe):.2%} | {pa} / {ha} |")
     md = ("# Konteksti suuruse katse — v8 (kurrent-20261207-Q8_0), fin_kohtud holdout\n\n"
           "Sama mudel, juhis, käsikiri, GT; ainult põhitekst (veeris/<fw> välja, poolitus liidetud). "
-          "Skaala kõigil peale E1_natiiv = A skaala.\n\n" + "\n".join(rid) + "\n\n## Lehed\n\n| leht | "
+          "Skaala kõigil peale E1_natiiv = A skaala. Režiim: " + ("riba (baasjoonte järgi, varjestuseta)" if RIBA else "polügoonivarjestus") + ".\n\n" + "\n".join(rid) + "\n\n## Lehed\n\n| leht | "
           + " | ".join(TING) + " |\n|---|" + "---|" * len(TING) + "\n"
           + "\n".join(f"| {k} | " + " | ".join(f"{p.get(t, float('nan')):.1%}" for t in TING) + " |" for k, p in sorted(tulem.items())))
     (O / "kokkuvote.md").write_text(md, encoding="utf-8")
