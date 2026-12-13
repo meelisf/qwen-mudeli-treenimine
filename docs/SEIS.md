@@ -955,8 +955,30 @@ nõrk 18.–19. saj rootsi käekiri (1723 33 %, 1824 30 %), 1654/1679 meie parem
 (tingimusteta nagu gt-stiil; piste `data/poolitus_piste.html` kasutaja OK 13.12), `build_kurrent_v9.py`.
 **`data/kurrent_v9` (→ `/data/datasets/kurrent_v9`) EHITATUD 13.12: 23 087 lk, holdout 452 (v8 363 + fin_kohtud 89),
 topelt 0/0**, MANIFEST.json (git a39018b). Poolitus 7430 lehte / 43 183 rida; Svea „<"-jäänuk 15 lk; BAASI_JATA 1 Leibniz.
-Log `logs/build-kurrent-v9-20261213.log`. Pooleli: evali korratavus (`eval_korratavus.sh`), konteksti katse
-(`konteksti_katse.py`), Riksi vastus, saksa kvoot. v8 vs v9 eval: mõlemad v9 holdouti (uue GT) vastu.
+Log `logs/build-kurrent-v9-20261213.log`. Pooleli: Riksi vastus, saksa kvoot. v8 vs v9 eval: mõlemad v9 holdouti (uue GT) vastu.
+
+**Evali korratavus (13.12, `scripts/eval_korratavus.sh` + `.py` → `data/kurrent_v8/eval/korratavus.md`):** v8 :8081,
+100 holdout-lehte, 3× np4 + 3× järjestikku. Korpuse CER 4,80–4,84 % (kõikumine ~0,04 pp); np4 muudab väljundit
+25–33 lehel 100-st, järjestikused jooksud peaaegu deterministlikud. → v7→v8 võit 0,6 pp on päris. Ülevaataja v7 6,69 vs
+6,05 kõikumine tuli muudest jooksutingimustest → evaliga koos salvestada llama.cpp versioon, lipud, räsid.
+
+**Konteksti suuruse katse (14.12, `scripts/konteksti_katse.py --riba` → `data/konteksti_katse_riba/kokkuvote.md`):**
+v8, fin_kohtud holdout 86 lk (ühe veeruga), sama juhis/skaala; kärped baasjoonte järgi ribana (polügoonivarjestusega v1
+`data/konteksti_katse/` VIGANE — lõikas alapikendused). Ainult põhitekst, poolitus liidetud.
+
+| tingimus | korpuse CER | ilma B silmuselehe (Lapinmaan 22_b) | parem/halvem kui A |
+|---|---|---|---|
+| A terve leht | 4,20 % | 4,23 % | — |
+| A_mask põhitekst, muu valge | 3,61 % | 3,63 % | 27/33 |
+| B pool lehte | 10,37 % | 3,77 % | 26/38 |
+| C10 10 rida | 4,00 % | 4,02 % | 20/47 |
+| D5 5 rida | 4,40 % | 4,42 % | 14/66 |
+| E1 üks rida | 6,20 % | 6,22 % | 7/78 |
+| E1_natiiv üks rida, oma skaala | 6,10 % | 6,12 % | 8/77 |
+
+Järeldus: kontekst aitab, rida-realt on selgelt halvem (+2 pp, 77–78/86 lehel); ≥ 10 rida ≈ terve lehekülg. A vs A_mask
+vahe tuleb Ahvenanmaa lehtedel (A 10–16 %) põhiteksti välise teksti lisamisest, mitte kontekstist. B üks silmus (1/172
+kärbet, „v: v: …"). → praegune täislehe-lähenemine jääb; ribade/ridade kaupa OCR ei tasu (kooskõlas 13.12 leiuga).
 
 ### 3.5 Retsept, kui vaja korrata
 
