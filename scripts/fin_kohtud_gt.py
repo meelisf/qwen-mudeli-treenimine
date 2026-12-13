@@ -15,7 +15,9 @@ parem leht), `marginalia`, `page-number`, `table`. Seega geomeetrilist rühmitus
 - `marginalia` → `<m>` read: regiooni read järjest esimese sellise põhirea ette, mille keskkõrgus on
   ≥ marginaali esimese rea keskkõrgus − ½ reasammu (gt-stiil: „samal kõrgusel või esimese allpool oleva
   rea ees"); kõik ülejäänud lõppu;
-- interlineaarsed lisandused → `<add>` (sama reegel mis ra_et_gt / v6, ADR 0067).
+- interlineaarsed lisandused → `<add>` (sama reegel mis ra_et_gt / v6, ADR 0067);
+- PAGE imageWidth/Height võivad olla vahetuses (koordinaadid pildi ruumis) → pildi järgi tagasi;
+- `paragraph` tüübiga kitsas regioon põhiregioonist väljas = valesti märgitud veeris → `<m>`.
 
 Välja (iga põhjus loendatakse, `valja.tsv`):
 - olek ≠ GT (IN_PROGRESS, 98 lk);
@@ -59,6 +61,7 @@ from ra_et_gt import interlineaarsed  # noqa: E402
 Image.MAX_IMAGE_PIXELS = None
 NS_RE = re.compile(r"^\{[^}]+\}")
 ALLIKAS = "fin_kohtud"
+KOKKU = collections.Counter()   # lehe_tekst-i loendurid (teisendused, mida tasub aruandes näha)
 
 
 def loc(t):
@@ -163,6 +166,16 @@ def lehe_tekst(regs, max_korval=8):
     """→ (read[str], loend{fw, m, add}) või (None, põhjus)."""
     pohi = [r for r in regs if r["tyyp"] in ("paragraph", "paragraph_2")]
     marg = [r for r in regs if r["tyyp"] == "marginalia"]
+    # „paragraph" tüübiga veeris: kitsas (< 40 % laiima põhiregiooni laiusest) ja x-is valdavalt väljaspool
+    # (Kiteen_1864-1868_11 all vasakul „Andra uppbudet å 1/2", 13.12) → marginaal
+    if len(pohi) > 1:
+        lai = max(pohi, key=lambda r: r["kast"][2] - r["kast"][0])
+        L0, L1 = lai["kast"][0], lai["kast"][2]
+        for r in [r for r in pohi if r is not lai]:
+            x0, x1 = r["kast"][0], r["kast"][2]
+            sees = max(0, min(x1, L1) - max(x0, L0))
+            if x1 - x0 < 0.4 * (L1 - L0) and sees < 0.3 * (x1 - x0):
+                pohi.remove(r); marg.append(r); KOKKU["paragraph→marginaal"] += 1
     nr = [r for r in regs if r["tyyp"] == "page-number"]
     muu = [r for r in regs if r["tyyp"] not in ("paragraph", "paragraph_2", "marginalia", "page-number")]
     if muu:
@@ -237,6 +250,9 @@ def main():
         if any(x["gap"] for x in regs):
             valja.append((fn, "", "gap (GT-st puudub tekst)")); continue
         im = Image.open(io.BytesIO(r["image"]["bytes"])).convert("RGB")
+        if (im.width > im.height) != (W > H):
+            # PAGE imageWidth/Height vahetuses, koordinaadid pildi ruumis (Kiteen_1864-1868_11, 13.12)
+            W, H = H, W; kokku["vahetatud_mõõdud"] += 1
         s = im.width / W
         varu = a.varu * max(W, H)
         for nimi, lregs, (xmin, xmax) in lehed(regs):
@@ -296,6 +312,7 @@ def main():
     print(f"lehti (kärpeid) {kokku['lehti']}, holdout {len(hold)} ({len(holdout_dok)} dok), ridu {sum(len(m['transkriptsioon'].splitlines()) for m in meta)}")
     print(f"<m> ridu {kokku['m']}, <add> {kokku['add']}, <fw> {kokku['fw']}")
     print("välja:", dict(pohjused))
+    print("parandused:", {"vahetatud PAGE mõõdud": kokku["vahetatud_mõõdud"], **dict(KOKKU)})
 
 
 if __name__ == "__main__":
